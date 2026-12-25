@@ -181,6 +181,9 @@ export const messages = {
   'community.reported': ['Reported. Thank you.', 'گزارش شد. ممنون.'],
 
   // ---- cover ----
+  'convert.title': ['Convert on the server?', 'روی سرور تبدیل شود؟'],
+  'convert.body': ['This browser cannot read {name}. Your Wanger server can convert it. The file is uploaded, converted and then deleted there.', 'این مرورگر نمی‌تواند {name} را بخواند. سرور ونگر شما می‌تواند تبدیلش کند. فایل آپلود و تبدیل و سپس از آنجا حذف می‌شود.'],
+  'convert.do': ['Upload and convert', 'آپلود و تبدیل'],
   'cover.title': ['Cover creator', 'کاورساز'],
   'cover.lead': ['From a song you know to a finished cover: learn it, record it, line it up and export it.', 'از آهنگی که بلدید تا کاور آماده: یادش بگیرید، ضبطش کنید، هماهنگش کنید و خروجی بگیرید.'],
   'cover.choose': ['Choose a song', 'انتخاب آهنگ'],

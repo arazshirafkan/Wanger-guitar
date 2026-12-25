@@ -21,14 +21,23 @@ export class ImportError extends Error {
   }
 }
 
+/** Set by the app: converts a file this browser cannot read, or returns null when that is not possible or not wanted. */
+let convert: ((f: File) => Promise<ArrayBuffer | null>) | null = null
+export const setImportFallback = (f: typeof convert): void => {
+  convert = f
+}
+const decodeAt = (b: ArrayBuffer, rate: number) => new OfflineAudioContext(2, 1, rate).decodeAudioData(b)
+
 /** Decode with the browser's own codecs at the project rate and store as PCM. The file itself is not altered. */
 export async function importAudio(file: File, sampleRate: number): Promise<AssetMeta> {
   if (file.size > MAX_IMPORT_BYTES) throw new ImportError('tooLarge')
   let buf: AudioBuffer
   try {
-    buf = await new OfflineAudioContext(2, 1, sampleRate).decodeAudioData(await file.arrayBuffer())
+    buf = await decodeAt(await file.arrayBuffer(), sampleRate)
   } catch {
-    throw new ImportError('unreadable')
+    const wav = await convert?.(file).catch(() => null)
+    if (!wav) throw new ImportError('unreadable')
+    buf = await decodeAt(wav, sampleRate)
   }
   if (!buf.length) throw new ImportError('empty')
   const ch = Array.from({ length: Math.min(2, buf.numberOfChannels) }, (_, i) => buf.getChannelData(i))

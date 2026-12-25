@@ -4,7 +4,7 @@ import { db, loadPcm, saveAsset } from './db'
 import { projectAssetIds } from '@/engine/mixer'
 import type { Project } from '@/engine/types'
 import { parseProject, saveProject } from './projects'
-import { encodeWav } from './wav'
+import { decodeWav, encodeWav } from './wav'
 
 export class ApiError extends Error {
   constructor(
@@ -169,7 +169,6 @@ export async function pullProject(id: string, onProgress: (v: number) => void): 
   for (const [i, a] of ids.entries()) {
     if (!(await d.get('assets', a))) {
       const buf = await api<ArrayBuffer>(`/assets/${a}`, { raw: true })
-      const { decodeWav } = await import('./wav')
       const w = decodeWav(buf)
       await saveAsset(w.channels, { id: a, name: p.tracks.flatMap((t) => t.regions).find((x) => x.assetId === a)?.name ?? 'audio', sampleRate: w.sampleRate, kind: 'import' })
     }

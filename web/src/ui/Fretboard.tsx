@@ -27,6 +27,7 @@ export function Fretboard({ tuning, marks, frets = 15, onPick, label, flats, hig
   const by = new Map(marks.map((m) => [`${m.string}:${m.fret}`, m]))
   return (
     <figure className="m-0">
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- keyboard users must be able to scroll the neck */}
       <div role="region" aria-label={label} tabIndex={0} className="overflow-x-auto rounded-lg border border-line bg-surface" dir="ltr">
         <svg viewBox={`0 0 ${W} ${H}`} className="block w-full min-w-[640px]" role="group" aria-label={label}>
           {highlight && <rect x={highlight[0] === 0 ? 0 : fretX(highlight[0] - 1, frets)} y={top - 14} width={fretX(highlight[1], frets) - (highlight[0] === 0 ? 0 : fretX(highlight[0] - 1, frets))} height={gap * (n - 1) + 28} fill="var(--accent)" opacity="0.1" />}

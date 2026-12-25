@@ -18,7 +18,7 @@ import { chainFromPreset } from './studio/Fx'
 export function ChainLine({ p }: { p: Pick<Preset, 'effects'> }) {
   const t = useT()
   return (
-    <span className="flex flex-wrap items-center gap-1 text-[13px] text-muted" dir="ltr">
+    <span className="flex w-fit flex-wrap items-center gap-1 text-[13px] text-muted" dir="ltr">
       {p.effects.map((e, i) => (
         <span key={i} className="rounded-sm bg-raised px-1.5">
           {t(`fx.${e.type}` as MsgKey)}
@@ -73,7 +73,8 @@ export default function Presets() {
   const nav = useNavigate()
   const { lang } = useFormat()
   const { presets, savePreset, deletePreset } = useLibrary()
-  const me = useServer((s) => s.me)
+  const { me, probe } = useServer()
+  useEffect(() => void probe(), [probe])
   const [target, setTarget] = useState<'guitar' | 'vocal'>('guitar')
   const [cat, setCat] = useState('')
   const [playing, preview] = usePreview()

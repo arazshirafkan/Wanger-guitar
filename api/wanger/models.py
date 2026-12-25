@@ -198,5 +198,3 @@ class RateEvent(Base):
     bucket: Mapped[str] = mapped_column(String(80))
     at: Mapped[datetime] = mapped_column(Utc, default=now)
     __table_args__ = (Index("ix_rate_bucket_time", "bucket", "at"),)
-
-

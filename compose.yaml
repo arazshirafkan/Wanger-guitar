@@ -1,0 +1,40 @@
+# docker compose up --build   →   http://localhost:8000
+services:
+  app:
+    build:
+      context: .
+      args:
+        STEMS: ${STEMS:-0}
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      WANGER_DATABASE_URL: postgresql+psycopg://wanger:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db/wanger
+      # Browsers treat localhost as secure enough for microphones, but not for Secure cookies in every case.
+      # Set this to true as soon as the app is reached through HTTPS.
+      WANGER_SECURE_COOKIES: ${WANGER_SECURE_COOKIES:-false}
+      WANGER_REGISTRATION: ${WANGER_REGISTRATION:-true}
+      WANGER_AI_BASE_URL: ${WANGER_AI_BASE_URL:-}
+      WANGER_AI_MODEL: ${WANGER_AI_MODEL:-}
+      WANGER_AI_API_KEY: ${WANGER_AI_API_KEY:-}
+    volumes:
+      - files:/data
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: wanger
+      POSTGRES_DB: wanger
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wanger"]
+      interval: 5s
+      retries: 12
+    restart: unless-stopped
+volumes:
+  files:
+  db:

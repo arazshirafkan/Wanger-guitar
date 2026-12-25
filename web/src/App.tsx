@@ -4,7 +4,10 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { NavLink, Outlet, Route, Routes, useLocation } from 'react-router'
 import type { MsgKey } from './i18n'
 import { LANGS, useT } from './i18n'
-import { installErrorLog } from './lib/errors'
+import { installErrorLog, logError } from './lib/errors'
+import { setImportFallback } from './lib/media'
+import { collectGarbage } from './lib/projects'
+import { serverConvert } from './ui/serverConvert'
 import { useSettings } from './lib/settings'
 import { useLibrary } from './store/library'
 import { useAssistantPanel } from './store/panel'
@@ -182,6 +185,9 @@ export function App() {
     if (!logging) installErrorLog()
     logging = true
     void useLibrary.getState().load()
+    // copies that playback and analysis leave behind; a day old, so nothing in use is touched
+    void collectGarbage(86_400_000).catch(logError)
+    setImportFallback(serverConvert)
   }, [])
   return (
     <>
