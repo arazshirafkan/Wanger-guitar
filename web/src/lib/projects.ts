@@ -201,6 +201,7 @@ async function referencedAssets(): Promise<Set<string>> {
   for (const p of await d.getAll('projects')) for (const a of projectAssetIds(p)) used.add(a)
   for (const s of await d.getAll('snapshots')) for (const a of projectAssetIds(s.project)) used.add(a)
   for (const s of await d.getAll('sessions')) if (s.assetId) used.add(s.assetId)
+  for (const s of await d.getAll('songs')) used.add(s.assetId)
   return used
 }
 

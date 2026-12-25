@@ -1,0 +1,98 @@
+import { useEffect, useState } from 'react'
+import { useFormat, useT } from '@/i18n'
+import { api, syncPractice, useServer } from '@/lib/api'
+import { apiMessage } from '@/pages/Projects'
+import { useLibrary } from '@/store/library'
+import { Button, confirmDialog, Field, Notice, Progress, Segmented, toast } from './kit'
+
+/** Sign-in and account controls. Explains itself when no server is connected. */
+export function Account() {
+  const t = useT()
+  const f = useFormat()
+  const { info, me, probe, login, register, logout } = useServer()
+  const [mode, setMode] = useState<'login' | 'register'>('login')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [name, setName] = useState('')
+  const [error, setError] = useState<unknown>(null)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => void probe(), [probe])
+  if (info === undefined) return <p className="text-sm text-muted">{t('common.loading')}</p>
+  if (info === null) return <Notice>{t('account.noServer')}</Notice>
+  if (me)
+    return (
+      <div className="flex max-w-lg flex-col gap-4">
+        <p>
+          {t('account.signedIn')} <bdi className="font-medium">{me.email}</bdi>
+        </p>
+        <div>
+          <Progress value={me.storageUsed / me.storageQuota} label={t('studio.storage')} />
+          <p className="mt-1 text-[13px] text-muted">{t('studio.storageUse', { a: f.bytes(me.storageUsed), b: f.bytes(me.storageQuota) })}</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            disabled={busy}
+            onClick={() => {
+              setBusy(true)
+              syncPractice()
+                .then(async (n) => {
+                  await useLibrary.getState().load()
+                  toast(t('account.synced', { n }))
+                })
+                .catch((e: unknown) => toast(t(apiMessage(e)), 'error'))
+                .finally(() => setBusy(false))
+            }}
+          >
+            {t('account.sync')}
+          </Button>
+          <Button onClick={() => void logout().catch((e: unknown) => toast(t(apiMessage(e)), 'error'))}>{t('account.logout')}</Button>
+          <Button
+            variant="danger"
+            onClick={() =>
+              void confirmDialog({ title: t('account.delete'), body: t('account.deleteBody'), action: t('account.delete'), danger: true }).then((ok) => {
+                if (ok)
+                  api('/auth/me', { method: 'DELETE' })
+                    .then(() => {
+                      useServer.setState({ me: null })
+                      toast(t('account.deleted'))
+                    })
+                    .catch((e: unknown) => toast(t(apiMessage(e)), 'error'))
+              })
+            }
+          >
+            {t('account.delete')}
+          </Button>
+        </div>
+      </div>
+    )
+  return (
+    <form
+      className="flex max-w-sm flex-col gap-3"
+      onSubmit={(e) => {
+        e.preventDefault()
+        setBusy(true)
+        setError(null)
+        ;(mode === 'login' ? login(email, password) : register(email, password, name))
+          .catch(setError)
+          .finally(() => setBusy(false))
+      }}
+    >
+      {info.registration && <Segmented label={t('account.title')} value={mode} onChange={setMode} options={[['login', t('account.login')], ['register', t('account.register')]]} />}
+      {mode === 'register' && (
+        <Field label={t('onboard.name')}>
+          <input className="field" maxLength={60} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
+        </Field>
+      )}
+      <Field label={t('account.email')}>
+        <input type="email" dir="ltr" required className="field" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+      </Field>
+      <Field label={t('account.password')} hint={mode === 'register' ? t('account.passwordHint') : undefined}>
+        <input type="password" dir="ltr" required minLength={mode === 'register' ? 10 : 1} className="field" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} value={password} onChange={(e) => setPassword(e.target.value)} />
+      </Field>
+      {error !== null && <Notice tone="error">{t(apiMessage(error))}</Notice>}
+      <Button type="submit" variant="primary" disabled={busy} className="self-start">
+        {mode === 'login' ? t('account.login') : t('account.register')}
+      </Button>
+    </form>
+  )
+}

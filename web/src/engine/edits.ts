@@ -283,6 +283,22 @@ export function chooseTake(t: Track, takeId: string): Track {
   }
 }
 
+/** Use part of a take and keep the rest of the current performance: the basis of comping. */
+export function compTake(t: Track, takeId: string, from: number, to: number): Track {
+  const take = t.takes.find((r) => r.id === takeId)
+  const part = take && slice(take, from, to)
+  if (!part) return t
+  const a = part.start
+  const b = part.start + part.duration
+  const kept = t.regions.flatMap((r) => {
+    if (r.start + r.duration <= a + EPS || r.start >= b - EPS) return [r]
+    const left = slice(r, r.start, a)
+    const right = slice(r, b, r.start + r.duration)
+    return [...(left ? [left] : []), ...(right ? [{ ...right, id: left ? uid() : right.id }] : [])]
+  })
+  return { ...t, regions: [...kept, { ...part, id: uid() }] }
+}
+
 /** Place a new recording; anything it covers becomes an alternative take. */
 export function addRecording(t: Track, r: Region): Track {
   const overlaps = (q: Region) => q.start < r.start + r.duration - EPS && q.start + q.duration > r.start + EPS

@@ -232,3 +232,4 @@ web/playwright-report/
 # Local data
 api/data/
 !web/src/lib/
+web/e2e/.tmp/

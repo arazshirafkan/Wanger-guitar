@@ -2,6 +2,7 @@ import type { DBSchema, IDBPDatabase } from 'idb'
 import { deleteDB, openDB } from 'idb'
 import type { EffectInstance, Project } from '@/engine/types'
 import type { PerformanceReport } from '@/dsp/performance'
+import type { SongAnalysis } from '@/workers/ops'
 import { uid } from '@/engine/factory'
 
 export interface AssetMeta {
@@ -94,7 +95,18 @@ export interface Goal {
   doneAt: number | null
 }
 
+/** A recording the player studies in Song Explorer. */
+export interface Song {
+  id: string
+  title: string
+  assetId: string
+  createdAt: number
+  analysis: SongAnalysis | null
+  notes: string
+}
+
 interface Schema extends DBSchema {
+  songs: { key: string; value: Song }
   projects: { key: string; value: Project; indexes: { updatedAt: number } }
   snapshots: { key: string; value: Snapshot; indexes: { projectId: string } }
   assets: { key: string; value: AssetMeta; indexes: { status: string } }
@@ -108,7 +120,7 @@ interface Schema extends DBSchema {
   kv: { key: string; value: unknown }
 }
 export type StoreName =
-  'projects' | 'snapshots' | 'assets' | 'presets' | 'sessions' | 'evidence' | 'exports' | 'goals'
+  'projects' | 'snapshots' | 'assets' | 'presets' | 'sessions' | 'evidence' | 'exports' | 'goals' | 'songs'
 
 const DB_NAME = 'wanger-guitar'
 let handle: Promise<IDBPDatabase<Schema>> | null = null
@@ -125,6 +137,7 @@ export function db(): Promise<IDBPDatabase<Schema>> {
       d.createObjectStore('evidence', { keyPath: 'id' }).createIndex('at', 'at')
       d.createObjectStore('exports', { keyPath: 'id' }).createIndex('at', 'at')
       d.createObjectStore('goals', { keyPath: 'id' })
+      d.createObjectStore('songs', { keyPath: 'id' })
       d.createObjectStore('kv')
     },
   })
@@ -164,7 +177,7 @@ const pack = (c: Float32Array): ArrayBuffer => c.slice().buffer as ArrayBuffer
 
 export async function saveAsset(
   channels: Float32Array[],
-  meta: { name: string; sampleRate: number; kind: AssetMeta['kind'] },
+  meta: { id?: string; name: string; sampleRate: number; kind: AssetMeta['kind'] },
 ): Promise<AssetMeta> {
   const d = await db()
   const length = channels[0]!.length

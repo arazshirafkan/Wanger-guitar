@@ -19,6 +19,10 @@ export function parseNote(s: string): number | null {
 export const prefersFlats = (root: number, minor = false): boolean =>
   (minor ? [0, 2, 3, 5, 7, 10] : [1, 3, 5, 8, 10]).includes(mod12(root))
 
+/** Spelling for a scale on the neck. The blues scale names its passing tone b5, so it reads flat in the common guitar keys. */
+export const scaleFlats = (root: number, steps: readonly number[]): boolean =>
+  prefersFlats(root, steps.includes(3)) || (steps.includes(3) && steps.includes(5) && steps.includes(6) && steps.includes(7) && ![4, 11].includes(mod12(root)))
+
 export const INTERVALS = ['1', 'b2', '2', 'b3', '3', '4', 'b5', '5', 'b6', '6', 'b7', '7'] as const
 export const INTERVAL_IDS = [
   'P1',
@@ -290,7 +294,7 @@ export function findVoicings(chord: Chord, tuning: number[], maxFret = 14): Voic
         if (last - first + 1 !== played.length) return // no interior mutes
         if (def.id !== '5' && last !== n - 1 && last !== n - 2) return
         if (def.id === '5' && played.length > 3) return
-        if (mod12(tuning[first]! + v[first]!) !== chord.root) return
+        if (mod12(Math.min(...played.map(([f, i]) => tuning[i]! + f))) !== chord.root) return
         const have = new Set(played.map(([f, i]) => mod12(tuning[i]! + f)))
         if (!required.every((p) => have.has(p))) return
         const fretted = played.filter(([f]) => f > 0).map(([f]) => f)
