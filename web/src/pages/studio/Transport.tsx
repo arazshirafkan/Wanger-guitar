@@ -142,8 +142,12 @@ export function TransportButtons() {
       </IconButton>
       <button
         type="button"
-        aria-label={playing ? t('transport.pause') : t('transport.play')}
-        title={playing ? t('transport.pause') : t('transport.play')}
+        aria-label={
+          recording ? t('transport.pauseRecording') : playing ? t('transport.pause') : t('transport.play')
+        }
+        title={
+          recording ? t('transport.pauseRecording') : playing ? t('transport.pause') : t('transport.play')
+        }
         onClick={() => togglePlay(t)}
         className="inline-flex size-10 items-center justify-center rounded-full bg-accent text-accent-ink hover:brightness-110"
       >
@@ -303,7 +307,7 @@ export function TopBar({ onExport, onHelp }: { onExport: () => void; onHelp: () 
         </IconButton>
         <Button size="sm" variant="primary" onClick={onExport}>
           <Download className="size-4" />
-          <span className="hidden sm:inline">{t('export.title')}</span>
+          <span className="max-sm:sr-only">{t('export.title')}</span>
         </Button>
       </div>
     </header>

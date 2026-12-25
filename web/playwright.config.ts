@@ -22,7 +22,7 @@ export default defineConfig({
   },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
-    { name: 'phone', use: { ...devices['Pixel 7'] }, testMatch: /(pages|responsive)\.spec\.ts/ },
+    { name: 'phone', use: { ...devices['Pixel 7'] }, testMatch: /(pages|editor)\.spec\.ts/ },
   ],
   webServer: {
     command: 'npx vite preview --port 4173 --strictPort --host 127.0.0.1',

@@ -461,7 +461,7 @@ describe('measurements', () => {
     }
     table(
       'Mix engine load',
-      'Share of the time available for one 128-sample block (2.67 ms) that one core needs. Above 100% playback would break up; freezing a track replaces its effects with a recording of the result. The sources are mono, as recorded guitars usually are.',
+      'Share of the time available for one 128-sample block (2.67 ms) that one core needs. Above 100% playback would break up; The sources are mono, as recorded guitars usually are.',
       ['Tracks', 'Effects on each track', 'Mean', '99th percentile'],
       rows,
     )

@@ -666,6 +666,8 @@ export const messages = {
   'pitch.dragHint': ['Drag a note up or down to move it. Double-click resets it.', 'برای جابه‌جایی، نت را بالا یا پایین بکشید. دوبار کلیک آن را برمی‌گرداند.'],
   'pitch.sung': ['Sung', 'خوانده‌شده'],
   'pitch.corrected': ['Corrected', 'اصلاح‌شده'],
+  'pitch.customNotes': ['Notes to correct to', 'نت‌های مقصد اصلاح'],
+  'pitch.customScale': ['Custom', 'دلخواه'],
   'pitch.mode': ['Correction', 'اصلاح'],
   'pitch.mode.natural': ['Natural', 'طبیعی'],
   'pitch.mode.natural.hint': ['Slow and partial. Leaves slides and vibrato alone.', 'آهسته و جزئی. اسلاید و ویبراتو دست نمی‌خورد.'],
@@ -1183,6 +1185,7 @@ export const messages = {
   'track.reverb': ['Reverb', 'ریورب'],
 
   'transport.play': ['Play', 'پخش'],
+  'transport.pauseRecording': ['Pause recording. Record continues from here.', 'مکث ضبط. دکمهٔ ضبط از همین‌جا ادامه می‌دهد.'],
   'transport.pause': ['Pause', 'مکث'],
   'transport.record': ['Record', 'ضبط'],
   'transport.stopRecording': ['Stop recording', 'پایان ضبط'],

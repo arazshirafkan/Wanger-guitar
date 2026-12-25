@@ -20,6 +20,12 @@ import { Button, cx, Field, Notice, Segmented, Select, Slider, Source, Toggle } 
 import { usePlayer } from '@/ui/player'
 import { jobFailed, useSelectedRegion } from './util'
 
+/** Pitch classes the current setting allows. */
+const pcsOf = (c: CorrectionSettings): number[] =>
+  c.scaleId === 'custom'
+    ? (c.customPcs ?? [])
+    : (SCALES.find((s) => s.id === c.scaleId)?.steps ?? []).map((x) => (x + c.root) % 12)
+
 const MODES: CorrectionMode[] = ['natural', 'transparent', 'strong', 'hard', 'manual']
 
 export function PitchPanel() {
@@ -70,7 +76,7 @@ function Editor({ region, track }: { region: Region; track: Track }) {
     const n = { ...cfg, ...x }
     setCfg(n)
     setResult(null)
-    if (analysis && ('root' in x || 'scaleId' in x || 'mode' in x))
+    if (analysis && ('root' in x || 'scaleId' in x || 'customPcs' in x || 'mode' in x))
       setNotes(assignTargets(analysis.notes, n, notes))
   }
   const edit = (id: number, x: Partial<EditableNote>) => {
@@ -145,11 +151,51 @@ function Editor({ region, track }: { region: Region; track: Track }) {
               <Field label={t('fretboard.scale')}>
                 <Select
                   value={cfg.scaleId}
-                  onChange={(scaleId) => change({ scaleId })}
-                  options={SCALES.map((s) => [s.id, s[lang]] as const)}
+                  onChange={(scaleId) =>
+                    // start from the scale that was active, so only the odd notes need changing
+                    change({ scaleId, ...(scaleId === 'custom' ? { customPcs: pcsOf(cfg) } : {}) })
+                  }
+                  options={[
+                    ...SCALES.map((s) => [s.id, s[lang]] as const),
+                    ['custom', t('pitch.customScale')] as const,
+                  ]}
                 />
               </Field>
             </div>
+            {cfg.scaleId === 'custom' && (
+              <div
+                role="group"
+                aria-label={t('pitch.customNotes')}
+                dir="ltr"
+                className="grid grid-cols-6 gap-1"
+              >
+                {NOTE_NAMES.map((n, pc) => {
+                  const on = cfg.customPcs?.includes(pc) ?? false
+                  return (
+                    <button
+                      key={n}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() =>
+                        change({
+                          customPcs: on
+                            ? cfg.customPcs!.filter((x) => x !== pc)
+                            : [...(cfg.customPcs ?? []), pc],
+                        })
+                      }
+                      className={cx(
+                        'h-8 rounded-md border text-[13px]',
+                        on
+                          ? 'border-accent bg-accent text-accent-ink'
+                          : 'border-line text-muted hover:text-text',
+                      )}
+                    >
+                      {n}
+                    </button>
+                  )
+                })}
+              </div>
+            )}
             <Field label={t('pitch.mode')} hint={t(`pitch.mode.${cfg.mode}.hint`)}>
               <Select
                 value={cfg.mode}

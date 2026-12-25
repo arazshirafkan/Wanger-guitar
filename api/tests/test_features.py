@@ -206,6 +206,7 @@ def test_web_app_is_served_with_fallback(env, tmp_path, monkeypatch):
     (web / "assets").mkdir(parents=True)
     (web / "index.html").write_text("app")
     (web / "assets" / "a.js").write_text("js")
+    (web / "assets" / "big.js").write_text("x" * 5000)
     (tmp_path / "secret.txt").write_text("secret")
     monkeypatch.setenv("WANGER_WEB_DIR", str(web))
     config.get_settings.cache_clear()
@@ -214,3 +215,5 @@ def test_web_app_is_served_with_fallback(env, tmp_path, monkeypatch):
     assert "immutable" in c.get("/assets/a.js").headers["cache-control"]
     assert c.get("/%2e%2e/secret.txt").text == "app"
     assert c.get("/api/nope").status_code == 404
+    assert c.get("/assets/big.js").headers["content-encoding"] == "gzip"
+    assert "content-encoding" not in c.get("/api/openapi.json").headers

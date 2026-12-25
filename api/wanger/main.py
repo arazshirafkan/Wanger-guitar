@@ -7,8 +7,10 @@ from typing import Any
 from fastapi import APIRouter, FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from sqlalchemy import text
+from starlette.types import Receive, Scope, Send
 
 from . import __version__
 from .config import get_settings
@@ -25,6 +27,16 @@ CSP = (
     "connect-src 'self' http://localhost:* http://127.0.0.1:* https:; "
     "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
 )
+
+
+class WebGZip(GZipMiddleware):
+    """Compress the web app but leave the API alone: audio gains nothing and replies carry private data."""
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "http" and not scope["path"].startswith("/api"):
+            await super().__call__(scope, receive, send)
+        else:
+            await self.app(scope, receive, send)
 
 
 @asynccontextmanager
@@ -74,6 +86,7 @@ def create_app() -> FastAPI:
             r.headers.setdefault("Cache-Control", "no-store")
         return r
 
+    app.add_middleware(WebGZip, minimum_size=1000)
     if conf.allowed_origins:
         app.add_middleware(
             CORSMiddleware,

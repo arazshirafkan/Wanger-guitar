@@ -71,6 +71,7 @@ test('community preset is published by one player and installed by another', asy
   const b = await user(browser, 'dan@example.com')
   await b.page.goto('/community')
   await b.page.getByRole('button', { name: 'Install' }).click()
+  await expect(b.page.getByText('Added to your presets.')).toBeVisible()
   await b.page.goto('/presets')
   await expect(b.page.getByText('Porch Light')).toBeVisible()
   expect([...a.errors, ...b.errors]).toEqual([])

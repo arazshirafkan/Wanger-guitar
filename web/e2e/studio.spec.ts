@@ -52,6 +52,24 @@ test('record, edit, undo, reload and play back', async ({ page }) => {
   expect(errors).toEqual([])
 })
 
+test('recording can be paused and continued without losing the first part', async ({ page }) => {
+  await ready(page)
+  await page.goto('/studio')
+  await page.getByRole('button', { name: 'Record an idea' }).click()
+  await page.getByRole('button', { name: 'Count-in' }).click()
+  const regions = page.getByRole('button', { name: /starts at/ })
+  for (const n of [1, 2, 3]) {
+    await page.getByRole('button', { name: 'Record', exact: true }).click()
+    await page.waitForTimeout(1500)
+    await page.getByRole('button', { name: /Pause recording/ }).click()
+    await expect(regions).toHaveCount(n)
+  }
+  const at = await regions.evaluateAll((l) =>
+    l.map((e) => /([\d.]+) s long.*?([\d.]+)|starts at ([\d.]+)/.exec(e.getAttribute('aria-label')!)![0]),
+  )
+  expect(new Set(at).size).toBe(3)
+})
+
 test('panels open and work on an imported take', async ({ page }) => {
   const errors = await ready(page)
   await page.goto('/studio')
@@ -63,6 +81,11 @@ test('panels open and work on an imported take', async ({ page }) => {
 
   await panel('Pitch').click()
   await page.getByRole('button', { name: 'Single-note guitar' }).click()
+  await page
+    .getByRole('combobox', { name: /^Scale/ })
+    .last()
+    .selectOption('custom')
+  await page.getByRole('button', { name: 'F#', exact: true }).click()
   await page.getByRole('button', { name: 'Find the notes' }).click()
   await expect(page.getByText(/\d+ notes\./)).toBeVisible({ timeout: 20_000 })
   await page.getByRole('button', { name: 'Make corrected version' }).click()

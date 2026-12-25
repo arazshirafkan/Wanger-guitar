@@ -117,7 +117,7 @@ EBU Tech 3341 case 1: a stereo 1 kHz sine at −23 dBFS must read −23.0 ±0.1 
 
 ## Mix engine load
 
-Share of the time available for one 128-sample block (2.67 ms) that one core needs. Above 100% playback would break up; freezing a track replaces its effects with a recording of the result. The sources are mono, as recorded guitars usually are.
+Share of the time available for one 128-sample block (2.67 ms) that one core needs. Above 100% playback would break up; The sources are mono, as recorded guitars usually are.
 
 | Tracks | Effects on each track | Mean | 99th percentile |
 |---|---|---|---|
