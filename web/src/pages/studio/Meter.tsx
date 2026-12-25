@@ -40,6 +40,7 @@ export function Meter({
         const mark = row.children[1] as HTMLElement
         bar.style.transform = vertical ? `scaleY(${v[i]})` : `scaleX(${v[i]})`
         bar.style.background = x[i]! >= 0.999 ? 'var(--rec)' : v[i]! > 0.9 ? 'var(--warn)' : 'var(--accent)'
+        mark.style.opacity = hold[i]! > 0 ? '1' : '0'
         mark.style[vertical ? 'bottom' : 'left'] = `${hold[i]! * 100}%`
       }
     })
@@ -60,7 +61,7 @@ export function Meter({
           />
           <span
             className={`absolute bg-text ${vertical ? 'inset-x-0 h-px' : 'inset-y-0 w-px'}`}
-            style={{ [vertical ? 'bottom' : 'left']: 0 }}
+            style={{ [vertical ? 'bottom' : 'left']: 0, opacity: 0 }}
           />
         </span>
       ))}

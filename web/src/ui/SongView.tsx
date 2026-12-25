@@ -29,12 +29,15 @@ export function SongFacts({ a }: { a: SongAnalysis }) {
     [
       t('song.tuning'),
       <bdi key="c" className="ltr num">
-        {a.tuningCents >= 0 ? '+' : ''}
-        {a.tuningCents.toFixed(0)} cents
+        {Math.round(a.tuningCents) > 0 ? '+' : ''}
+        {Math.round(a.tuningCents) || 0} cents
       </bdi>,
       null,
     ],
   ]
+  const otherTempos = [...new Set(a.tempo.candidates.map(Math.round))].filter(
+    (b) => b !== Math.round(a.tempo.bpm),
+  )
   return (
     <div>
       <dl className="flex flex-wrap gap-x-10 gap-y-3">
@@ -51,10 +54,9 @@ export function SongFacts({ a }: { a: SongAnalysis }) {
           <Source kind="estimated" />
         </div>
       </dl>
-      {a.tempo.candidates.length > 1 && (
+      {otherTempos.length > 0 && (
         <p className="mt-2 text-[13px] text-muted">
-          {t('song.tempoAlt')}{' '}
-          <bdi className="ltr num">{a.tempo.candidates.map((c) => c.toFixed(0)).join(' / ')} BPM</bdi>
+          {t('song.tempoAlt')} <bdi className="ltr num">{otherTempos.join(' / ')} BPM</bdi>
         </p>
       )}
       {a.key.confidence < 0.4 && a.key.alternatives[0] && (

@@ -65,11 +65,11 @@ function Clock() {
   return (
     <span
       ref={ref}
-      className="ltr num flex h-9 min-w-28 items-baseline gap-2 rounded-md bg-bg px-2.5 leading-9"
+      className="ltr num flex h-9 min-w-14 items-baseline sm:min-w-28 gap-2 rounded-md bg-bg px-2.5 leading-9"
       role="timer"
     >
       <strong className="text-base">1.1</strong>
-      <span className="text-xs text-muted">0:00.00</span>
+      <span className="hidden text-xs text-muted sm:inline">0:00.00</span>
     </span>
   )
 }
@@ -222,7 +222,10 @@ export function TopBar({ onExport, onHelp }: { onExport: () => void; onHelp: () 
         <button
           type="button"
           onClick={() => void g().saveNow('manual')}
-          className={cx('shrink-0 rounded-sm px-1 text-xs', save === 'error' ? 'text-rec' : 'text-muted')}
+          className={cx(
+            'shrink-0 rounded-sm px-1 text-xs',
+            save === 'error' ? 'text-rec' : 'text-muted max-sm:hidden',
+          )}
           title={t('studio.saveHint')}
         >
           <span role="status">{t(`save.${save}`)}</span>

@@ -216,7 +216,7 @@ function SongDetail({ song, onChange }: { song: Song; onChange: () => Promise<un
         onLoop={setLoop}
         spans={a?.difficult.map((d) => ({ ...d, color: '--warn' }))}
       />
-      <div className="mt-6">
+      <div className={a ? 'mt-6' : 'mt-6 mb-8'}>
         {p !== null ? (
           <div className="flex max-w-md items-center gap-3" role="status">
             <Progress value={p} label={t('song.analysing')} />

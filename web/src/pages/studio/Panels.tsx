@@ -400,19 +400,19 @@ export function VocalPanel() {
           {MACROS.map((m) => {
             const e = track.effects.find((x) => x.type === m.type && !x.bypass)
             const v = e?.params[m.param] ?? m.def
-            // lower threshold means more compression, so that slider runs backwards
+            // lower threshold means more compression, so that slider shows how far it is pulled down
             const flip = m.type === 'compressor'
             return (
               <Slider
                 key={m.id}
                 label={t(`vocal.${m.id}` as MsgKey)}
-                value={flip ? m.min + m.max - v : v}
-                min={m.min}
-                max={m.max}
+                value={flip ? m.max - v : v}
+                min={flip ? 0 : m.min}
+                max={flip ? m.max - m.min : m.max}
                 step={0.5}
                 suffix=""
                 digits={0}
-                onChange={(x) => set(m, flip ? m.min + m.max - x : x)}
+                onChange={(x) => set(m, flip ? m.max - x : x)}
               />
             )
           })}
