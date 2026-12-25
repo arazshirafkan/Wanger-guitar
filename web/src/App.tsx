@@ -19,7 +19,7 @@ import type { ComponentType } from 'react'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { NavLink, Outlet, Route, Routes, useLocation } from 'react-router'
 import type { MsgKey } from './i18n'
-import { LANGS, useT } from './i18n'
+import { applyLook, useT } from './i18n'
 import { installErrorLog, logError } from './lib/errors'
 import { setImportFallback } from './lib/media'
 import { collectGarbage } from './lib/projects'
@@ -230,12 +230,7 @@ export function App() {
   const lang = useSettings((s) => s.lang)
   const theme = useSettings((s) => s.theme)
   const assistant = useAssistantPanel((s) => s.open)
-  useEffect(() => {
-    const h = document.documentElement
-    h.lang = lang
-    h.dir = LANGS.find((l) => l.id === lang)!.dir
-    h.dataset.theme = theme
-  }, [lang, theme])
+  useEffect(() => applyLook(lang, theme), [lang, theme])
   useEffect(() => {
     if (!logging) installErrorLog()
     logging = true

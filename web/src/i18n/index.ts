@@ -56,3 +56,11 @@ export const bpmText = (n: number): string => `\u2066${n} BPM\u2069`
 /** m:ss for lists and players. */
 export const clock = (s: number): string =>
   `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`
+
+/** Put language, direction and theme on the page. */
+export function applyLook(lang: Lang, theme: 'dark' | 'light'): void {
+  const h = document.documentElement
+  h.lang = lang
+  h.dir = LANGS.find((l) => l.id === lang)!.dir
+  h.dataset.theme = theme
+}
