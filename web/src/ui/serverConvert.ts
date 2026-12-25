@@ -11,7 +11,14 @@ export async function serverConvert(file: File): Promise<ArrayBuffer | null> {
   const { me, info } = useServer.getState()
   if (!me || !info?.transcode || file.size > info.maxUploadBytes) return null
   const { lang } = useSettings.getState()
-  if (!(await confirmDialog({ title: translate(lang, 'convert.title'), body: translate(lang, 'convert.body', { name: file.name }), action: translate(lang, 'convert.do') }))) return null
+  if (
+    !(await confirmDialog({
+      title: translate(lang, 'convert.title'),
+      body: translate(lang, 'convert.body', { name: file.name }),
+      action: translate(lang, 'convert.do'),
+    }))
+  )
+    return null
   const id = uid()
   await api(`/assets/${id}?name=${encodeURIComponent(file.name)}`, { method: 'PUT', body: file })
   const r = await runRemoteJob({ kind: 'transcode', assetId: id }, () => undefined)

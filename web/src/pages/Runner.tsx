@@ -77,8 +77,19 @@ export default function Runner() {
     setResult(null)
     const p = makeProject('practice', 'custom', trackNames(t), s.sampleRate)
     const sound = !record || guide
-    const notes = parseTab(e).flatMap((n) => n.notes.map((x) => ({ time: (n.beat * 60) / bpm, duration: (n.beats * 60) / bpm, midi: tuning[x.string]! + x.fret + (n.technique === 'b' ? 2 : 0), velocity: 0.75 })))
-    const track = makeTrack('guide', 'instrument', 'guitar', 0, { instrument: 'guitar', volumeDb: record ? -10 : -2, regions: sound ? [makeRegion({ start: 0, duration: total + 1, notes })] : [] })
+    const notes = parseTab(e).flatMap((n) =>
+      n.notes.map((x) => ({
+        time: (n.beat * 60) / bpm,
+        duration: (n.beats * 60) / bpm,
+        midi: tuning[x.string]! + x.fret + (n.technique === 'b' ? 2 : 0),
+        velocity: 0.75,
+      })),
+    )
+    const track = makeTrack('guide', 'instrument', 'guitar', 0, {
+      instrument: 'guitar',
+      volumeDb: record ? -10 : -2,
+      regions: sound ? [makeRegion({ start: 0, duration: total + 1, notes })] : [],
+    })
     const project = { ...p, bpm, metronome: true, tracks: [track] }
     try {
       await host.start(s.sampleRate, s.outputId || undefined)
@@ -119,8 +130,18 @@ export default function Runner() {
       }
       // a take stopped early is judged only on what was reached
       const expected = expectedNotes(e, bpm).filter((n) => n.time < played - 0.1)
-      const report = await runJob('performance', { clip: { assetId: r.asset.id }, opts: { expected, startAt: -r.at, bpm, ...(s.latencyMs !== null ? { latencyMs: s.latencyMs } : {}) } })
-      await lib.addSession({ exerciseId: e.id, title: e[lang], seconds: Math.round(played), bpm, assetId: r.asset.id, report })
+      const report = await runJob('performance', {
+        clip: { assetId: r.asset.id },
+        opts: { expected, startAt: -r.at, bpm, ...(s.latencyMs !== null ? { latencyMs: s.latencyMs } : {}) },
+      })
+      await lib.addSession({
+        exerciseId: e.id,
+        title: e[lang],
+        seconds: Math.round(played),
+        bpm,
+        assetId: r.asset.id,
+        report,
+      })
       setResult({ report, asset: r.asset })
       go('done')
     } catch (err) {
@@ -132,8 +153,20 @@ export default function Runner() {
   const active = phase === 'listening' || phase === 'recording'
   const next = nextTempo(e, lib.sessions)
   return (
-    <Page title={e[lang]} lead={`${t(`level.${e.level}`)} · ${e.skills.map((k) => t(`skill.${k}`)).join(lang === 'fa' ? '، ' : ', ')}`} actions={<Link to="/practice" className="text-sm text-accent">{t('runner.back')}</Link>}>
-      <AutoStop active={active} seconds={total + 0.8 + (s.latencyMs ?? 150) / 1000} onEnd={() => void finish()} />
+    <Page
+      title={e[lang]}
+      lead={`${t(`level.${e.level}`)} · ${e.skills.map((k) => t(`skill.${k}`)).join(lang === 'fa' ? '، ' : ', ')}`}
+      actions={
+        <Link to="/practice" className="text-sm text-accent">
+          {t('runner.back')}
+        </Link>
+      }
+    >
+      <AutoStop
+        active={active}
+        seconds={total + 0.8 + (s.latencyMs ?? 150) / 1000}
+        onEnd={() => void finish()}
+      />
       <TabView exercise={e} getBeat={beat} label={e[lang]} />
       <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-4">
         {active ? (
@@ -154,11 +187,19 @@ export default function Runner() {
           </>
         )}
         <div className="flex items-center gap-2" dir="ltr">
-          <IconButton label={t('metronome.slower')} disabled={active} onClick={() => setBpm(Math.max(30, bpm - 2))}>
+          <IconButton
+            label={t('metronome.slower')}
+            disabled={active}
+            onClick={() => setBpm(Math.max(30, bpm - 2))}
+          >
             <Minus />
           </IconButton>
           <span className="num w-24 text-center text-lg font-semibold">{bpm} BPM</span>
-          <IconButton label={t('metronome.faster')} disabled={active} onClick={() => setBpm(Math.min(260, bpm + 2))}>
+          <IconButton
+            label={t('metronome.faster')}
+            disabled={active}
+            onClick={() => setBpm(Math.min(260, bpm + 2))}
+          >
             <Plus />
           </IconButton>
         </div>
@@ -174,7 +215,10 @@ export default function Runner() {
           <span className="size-2.5 rounded-full bg-rec" />
           {t('runner.recording')}
           <span className="h-1.5 w-40 overflow-hidden rounded-full bg-line" dir="ltr">
-            <span className={cx('block h-full', level > 0.98 ? 'bg-rec' : 'bg-accent')} style={{ width: `${Math.min(100, Math.max(0, 100 + 20 * Math.log10(level + 1e-5)))}%` }} />
+            <span
+              className={cx('block h-full', level > 0.98 ? 'bg-rec' : 'bg-accent')}
+              style={{ width: `${Math.min(100, Math.max(0, 100 + 20 * Math.log10(level + 1e-5)))}%` }}
+            />
           </span>
         </div>
       )}
@@ -191,7 +235,13 @@ export default function Runner() {
       </div>
       {result && (
         <div className="mt-8 border-t border-line pt-7">
-          <Report key={result.asset.id} report={result.report} asset={result.asset} title={e[lang]} exercise={e} />
+          <Report
+            key={result.asset.id}
+            report={result.report}
+            asset={result.asset}
+            title={e[lang]}
+            exercise={e}
+          />
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <Button
               variant="primary"

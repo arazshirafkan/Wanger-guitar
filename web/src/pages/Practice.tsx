@@ -9,7 +9,22 @@ import type { PlanItem } from '@/lib/dna'
 import { dailyPlan, goalProgress, nextTempo, practiceStats, SKILLS, workingLevel } from '@/lib/dna'
 import { useSettings } from '@/lib/settings'
 import { useLibrary } from '@/store/library'
-import { Button, cx, Dialog, Empty, Field, IconButton, NeckProgress, Notice, Page, Progress, Section, Segmented, Select, Source } from '@/ui/kit'
+import {
+  Button,
+  cx,
+  Dialog,
+  Empty,
+  Field,
+  IconButton,
+  NeckProgress,
+  Notice,
+  Page,
+  Progress,
+  Section,
+  Segmented,
+  Select,
+  Source,
+} from '@/ui/kit'
 
 function PlanRow({ p, done }: { p: PlanItem; done: boolean }) {
   const t = useT()
@@ -29,7 +44,10 @@ function PlanRow({ p, done }: { p: PlanItem; done: boolean }) {
         {p.bpm && `${bpmText(p.bpm)} · `}
         {t('common.minutes', { n: p.minutes })}
       </span>
-      <Link to={e ? `/practice/${e.id}?bpm=${p.bpm}` : `/learn/quiz/${p.quiz}`} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line bg-raised px-2.5 text-[13px] font-medium hover:border-muted">
+      <Link
+        to={e ? `/practice/${e.id}?bpm=${p.bpm}` : `/learn/quiz/${p.quiz}`}
+        className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line bg-raised px-2.5 text-[13px] font-medium hover:border-muted"
+      >
         <Play className="size-3.5" />
         {t('common.start')}
       </Link>
@@ -54,25 +72,67 @@ export default function Practice() {
       document.getElementById('exercises')?.scrollIntoView()
     }
   }, [])
-  const input = useMemo(() => ({ evidence: lib.evidence, sessions: lib.sessions, goals: lib.goals, level: s.level, instrument: s.instrument, minutes: s.minutes }), [lib.evidence, lib.sessions, lib.goals, s.level, s.instrument, s.minutes])
+  const input = useMemo(
+    () => ({
+      evidence: lib.evidence,
+      sessions: lib.sessions,
+      goals: lib.goals,
+      level: s.level,
+      instrument: s.instrument,
+      minutes: s.minutes,
+    }),
+    [lib.evidence, lib.sessions, lib.goals, s.level, s.instrument, s.minutes],
+  )
   const plan = useMemo(() => dailyPlan(input), [input])
-  const week = useMemo(() => (view === 'week' ? Array.from({ length: 7 }, (_, day) => dailyPlan({ ...input, day })) : []), [view, input])
+  const week = useMemo(
+    () => (view === 'week' ? Array.from({ length: 7 }, (_, day) => dailyPlan({ ...input, day })) : []),
+    [view, input],
+  )
   const stats = practiceStats(lib.sessions)
-  const today = new Set(lib.sessions.filter((x) => new Date(x.at).toDateString() === new Date().toDateString()).map((x) => x.exerciseId))
+  const today = new Set(
+    lib.sessions
+      .filter((x) => new Date(x.at).toDateString() === new Date().toDateString())
+      .map((x) => x.exerciseId),
+  )
   const done = plan.map((p) => !!p.exerciseId && today.has(p.exerciseId))
-  const list = EXERCISES.filter((e) => e.instruments.includes(s.instrument) && (!skill || e.skills.includes(skill)) && (!level || e.level === level))
+  const list = EXERCISES.filter(
+    (e) =>
+      e.instruments.includes(s.instrument) &&
+      (!skill || e.skills.includes(skill)) &&
+      (!level || e.level === level),
+  )
   return (
     <Page
       title={t('practice.title')}
       lead={t('practice.lead')}
-      actions={<Segmented label={t('practice.minutes')} value={s.minutes} onChange={(minutes) => s.set({ minutes })} options={[10, 20, 30, 45, 60].map((m) => [m, t('common.minutes', { n: m })] as const)} />}
+      actions={
+        <Segmented
+          label={t('practice.minutes')}
+          value={s.minutes}
+          onChange={(minutes) => s.set({ minutes })}
+          options={[10, 20, 30, 45, 60].map((m) => [m, t('common.minutes', { n: m })] as const)}
+        />
+      }
     >
       {stats.rest !== 'none' && (
         <div className="mb-5">
           <Notice tone="warn">{t(`rest.${stats.rest}`)}</Notice>
         </div>
       )}
-      <Section title={view === 'day' ? t('practice.today') : t('practice.week')} aside={<Segmented label={t('practice.view')} value={view} onChange={setView} options={[['day', t('practice.today')], ['week', t('practice.week')]]} />}>
+      <Section
+        title={view === 'day' ? t('practice.today') : t('practice.week')}
+        aside={
+          <Segmented
+            label={t('practice.view')}
+            value={view}
+            onChange={setView}
+            options={[
+              ['day', t('practice.today')],
+              ['week', t('practice.week')],
+            ]}
+          />
+        }
+      >
         {view === 'day' ? (
           <>
             <NeckProgress total={plan.length} done={done} label={t('practice.today')} />
@@ -131,10 +191,24 @@ export default function Practice() {
           <h2 className="text-[17px]">{t('practice.library')}</h2>
           <div className="flex flex-wrap gap-2">
             <Field label={t('practice.skill')}>
-              <Select value={skill} onChange={setSkill} options={[['', t('common.all')] as const, ...SKILLS.map((k) => [k, t(`skill.${k}`)] as const)]} />
+              <Select
+                value={skill}
+                onChange={setSkill}
+                options={[
+                  ['', t('common.all')] as const,
+                  ...SKILLS.map((k) => [k, t(`skill.${k}`)] as const),
+                ]}
+              />
             </Field>
             <Field label={t('profile.level')}>
-              <Select value={level} onChange={setLevel} options={[[0, t('common.all')] as const, ...([1, 2, 3, 4] as const).map((l) => [l, t(`level.${l}`)] as const)]} />
+              <Select
+                value={level}
+                onChange={setLevel}
+                options={[
+                  [0, t('common.all')] as const,
+                  ...([1, 2, 3, 4] as const).map((l) => [l, t(`level.${l}`)] as const),
+                ]}
+              />
             </Field>
           </div>
         </div>
@@ -142,14 +216,21 @@ export default function Practice() {
           <ul className="grid gap-x-8 md:grid-cols-2">
             {list.map((e) => {
               const n = nextTempo(e, lib.sessions)
-              const best = Math.max(-1, ...lib.sessions.filter((x) => x.exerciseId === e.id).map((x) => x.overall ?? -1))
+              const best = Math.max(
+                -1,
+                ...lib.sessions.filter((x) => x.exerciseId === e.id).map((x) => x.overall ?? -1),
+              )
               return (
                 <li key={e.id} className="border-b border-line">
-                  <Link to={`/practice/${e.id}?bpm=${n.bpm}`} className="flex items-center justify-between gap-3 py-2.5 hover:text-accent">
+                  <Link
+                    to={`/practice/${e.id}?bpm=${n.bpm}`}
+                    className="flex items-center justify-between gap-3 py-2.5 hover:text-accent"
+                  >
                     <span>
                       {e[f.lang]}
                       <span className="block text-[13px] text-muted">
-                        {t(`level.${e.level}`)} · {e.skills.map((k) => t(`skill.${k}`)).join(f.lang === 'fa' ? '، ' : ', ')}
+                        {t(`level.${e.level}`)} ·{' '}
+                        {e.skills.map((k) => t(`skill.${k}`)).join(f.lang === 'fa' ? '، ' : ', ')}
                       </span>
                     </span>
                     <span className="shrink-0 text-end text-[13px] text-muted">
@@ -189,7 +270,9 @@ function History() {
               </span>
               <span className="flex items-center gap-4 text-[13px] text-muted">
                 {x.bpm && <bdi className="ltr num">{x.bpm} BPM</bdi>}
-                {x.overall !== null && <strong className="num text-base text-text">{f.num(x.overall)}</strong>}
+                {x.overall !== null && (
+                  <strong className="num text-base text-text">{f.num(x.overall)}</strong>
+                )}
                 {x.report && (
                   <Link to={`/intelligence?session=${x.id}`} className="text-accent">
                     {t('practice.openReport')}
@@ -209,7 +292,12 @@ function History() {
 function useGoalLabel() {
   const t = useT()
   const { lang } = useFormat()
-  return (g: Goal) => (g.skill === 'minutes' ? t('goals.minutesLabel', { n: g.target }) : g.skill === 'bpm' ? t('goals.bpmLabel', { e: exerciseById(g.exerciseId)?.[lang] ?? '', n: g.target }) : t('goals.skillLabel', { s: t(`skill.${g.skill}`), n: g.target }))
+  return (g: Goal) =>
+    g.skill === 'minutes'
+      ? t('goals.minutesLabel', { n: g.target })
+      : g.skill === 'bpm'
+        ? t('goals.bpmLabel', { e: exerciseById(g.exerciseId)?.[lang] ?? '', n: g.target })
+        : t('goals.skillLabel', { s: t(`skill.${g.skill}`), n: g.target })
 }
 function GoalRow({ g, progress }: { g: Goal; progress: number }) {
   const t = useT()
@@ -244,7 +332,13 @@ function GoalDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
         className="flex flex-col gap-4"
         onSubmit={(e) => {
           e.preventDefault()
-          void add(kind === 'skill' ? { skill, target } : kind === 'bpm' ? { skill: 'bpm', exerciseId: exercise, target } : { skill: 'minutes', target }).then(onClose)
+          void add(
+            kind === 'skill'
+              ? { skill, target }
+              : kind === 'bpm'
+                ? { skill: 'bpm', exerciseId: exercise, target }
+                : { skill: 'minutes', target },
+          ).then(onClose)
         }}
       >
         <Segmented
@@ -254,11 +348,19 @@ function GoalDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
             setKind(k)
             setTarget({ minutes: 90, bpm: exerciseById(exercise)!.target, skill: 80 }[k])
           }}
-          options={[['minutes', t('goals.minutes')], ['bpm', t('goals.bpm')], ['skill', t('goals.skill')]]}
+          options={[
+            ['minutes', t('goals.minutes')],
+            ['bpm', t('goals.bpm')],
+            ['skill', t('goals.skill')],
+          ]}
         />
         {kind === 'skill' && (
           <Field label={t('practice.skill')}>
-            <Select value={skill} onChange={setSkill} options={SKILLS.map((k) => [k, t(`skill.${k}`)] as const)} />
+            <Select
+              value={skill}
+              onChange={setSkill}
+              options={SKILLS.map((k) => [k, t(`skill.${k}`)] as const)}
+            />
           </Field>
         )}
         {kind === 'bpm' && (
@@ -274,7 +376,15 @@ function GoalDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
           </Field>
         )}
         <Field label={t('goals.target')}>
-          <input type="number" required className="field w-28" min={1} max={max} value={target} onChange={(e) => setTarget(Number(e.target.value))} />
+          <input
+            type="number"
+            required
+            className="field w-28"
+            min={1}
+            max={max}
+            value={target}
+            onChange={(e) => setTarget(Number(e.target.value))}
+          />
         </Field>
         <Button type="submit" variant="primary" className="self-end">
           {t('common.save')}

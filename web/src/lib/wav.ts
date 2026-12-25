@@ -53,26 +53,40 @@ export function encodeWav(
 /** Reads PCM 16/24/32-bit and float WAV, the formats this app and its server exchange. */
 export function decodeWav(buf: ArrayBuffer): { channels: Float32Array[]; sampleRate: number } {
   const v = new DataView(buf)
-  const tag = (o: number) => String.fromCharCode(v.getUint8(o), v.getUint8(o + 1), v.getUint8(o + 2), v.getUint8(o + 3))
+  const tag = (o: number) =>
+    String.fromCharCode(v.getUint8(o), v.getUint8(o + 1), v.getUint8(o + 2), v.getUint8(o + 3))
   if (buf.byteLength < 44 || tag(0) !== 'RIFF' || tag(8) !== 'WAVE') throw new Error('Not a WAV file')
   let fmt = { float: false, ch: 0, rate: 0, bits: 0 }
-  for (let o = 12; o + 8 <= buf.byteLength; ) {
+  for (let o = 12; o + 8 <= buf.byteLength;) {
     const size = v.getUint32(o + 4, true)
     if (tag(o) === 'fmt ') {
       const code = v.getUint16(o + 8, true)
       // extensible files keep the real code at the start of the GUID
       const real = code === 0xfffe && size >= 26 ? v.getUint16(o + 32, true) : code
-      fmt = { float: real === 3, ch: v.getUint16(o + 10, true), rate: v.getUint32(o + 12, true), bits: v.getUint16(o + 22, true) }
+      fmt = {
+        float: real === 3,
+        ch: v.getUint16(o + 10, true),
+        rate: v.getUint32(o + 12, true),
+        bits: v.getUint16(o + 22, true),
+      }
     } else if (tag(o) === 'data') {
       const { float, ch, rate, bits } = fmt
       const bytes = bits / 8
-      if (!ch || ![2, 3, 4].includes(bytes) || (float && bytes !== 4)) throw new Error('Unsupported WAV format')
+      if (!ch || ![2, 3, 4].includes(bytes) || (float && bytes !== 4))
+        throw new Error('Unsupported WAV format')
       const n = Math.floor(Math.min(size, buf.byteLength - o - 8) / bytes / ch)
       const channels = Array.from({ length: ch }, () => new Float32Array(n))
       let at = o + 8
       for (let i = 0; i < n; i++)
         for (let c = 0; c < ch; c++, at += bytes)
-          channels[c]![i] = float ? v.getFloat32(at, true) : bytes === 2 ? v.getInt16(at, true) / 0x8000 : bytes === 3 ? ((v.getUint8(at) << 8) | (v.getUint8(at + 1) << 16) | (v.getUint8(at + 2) << 24)) / 0x80000000 : v.getInt32(at, true) / 0x80000000
+          channels[c]![i] = float
+            ? v.getFloat32(at, true)
+            : bytes === 2
+              ? v.getInt16(at, true) / 0x8000
+              : bytes === 3
+                ? ((v.getUint8(at) << 8) | (v.getUint8(at + 1) << 16) | (v.getUint8(at + 2) << 24)) /
+                  0x80000000
+                : v.getInt32(at, true) / 0x80000000
       return { channels, sampleRate: rate }
     }
     o += 8 + size + (size & 1)

@@ -52,13 +52,20 @@ export function MidiPanel() {
   if (sel?.region.notes)
     return (
       <>
-        <Editor key={sel.region.id} region={sel.region} track={sel.track} onImport={() => file.current?.click()} />
+        <Editor
+          key={sel.region.id}
+          region={sel.region}
+          track={sel.track}
+          onImport={() => file.current?.click()}
+        />
         {input}
       </>
     )
   return (
     <div className="p-5 text-sm">
-      <p className="mb-3 text-muted">{track?.kind === 'instrument' ? t('midi.pick') : t('midi.needInstrument')}</p>
+      <p className="mb-3 text-muted">
+        {track?.kind === 'instrument' ? t('midi.pick') : t('midi.needInstrument')}
+      </p>
       {track?.kind === 'instrument' && (
         <div className="flex gap-2">
           <Button
@@ -85,7 +92,15 @@ export function MidiPanel() {
   )
 }
 
-const DRUM: Record<number, string> = { 36: 'Kick', 38: 'Snare', 42: 'Hat', 46: 'Open hat', 45: 'Tom', 49: 'Crash', 51: 'Ride' }
+const DRUM: Record<number, string> = {
+  36: 'Kick',
+  38: 'Snare',
+  42: 'Hat',
+  46: 'Open hat',
+  45: 'Tom',
+  49: 'Crash',
+  51: 'Ride',
+}
 
 function Editor({ region: r, track, onImport }: { region: Region; track: Track; onImport: () => void }) {
   const t = useT()
@@ -94,7 +109,9 @@ function Editor({ region: r, track, onImport }: { region: Region; track: Track; 
   const [div, setDiv] = useState(2)
   const [sel, setSel] = useState<number | null>(null)
   const [px, setPx] = useState(90)
-  const drag = useRef<{ i: number; x: number; y: number; n: MidiNote; edge: boolean; token: string } | null>(null)
+  const drag = useRef<{ i: number; x: number; y: number; n: MidiNote; edge: boolean; token: string } | null>(
+    null,
+  )
   const notes = r.notes!
   const drums = track.instrument === 'drums'
   const lo = drums ? 35 : Math.min(36, ...notes.map((n) => n.midi - 3))
@@ -102,29 +119,73 @@ function Editor({ region: r, track, onImport }: { region: Region; track: Track; 
   const step = 60 / p.bpm / div
   const W = r.duration * px
   const H = (hi - lo + 1) * ROW
-  const put = (l: MidiNote[], key?: string) => update((q) => E.mapRegions(q, [r.id], (x) => ({ ...x, notes: l })), key)
+  const put = (l: MidiNote[], key?: string) =>
+    update((q) => E.mapRegions(q, [r.id], (x) => ({ ...x, notes: l })), key)
   const hear = (m: number) => playNotes([m], { inst: track.instrument ?? 'keys', dur: 0.4 })
   const q = (v: number) => Math.round(v / step) * step
   const cur = sel === null ? undefined : notes[sel]
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-1.5">
-        <Select aria-label={t('midi.grid')} className="h-8!" value={div} onChange={setDiv} options={[[1, '1/4'], [2, '1/8'], [3, '1/8T'], [4, '1/16'], [8, '1/32']]} />
-        <Button size="sm" onClick={() => put(notes.map((n) => ({ ...n, time: Math.min(r.duration - 0.01, q(n.time)) })))}>
+        <Select
+          aria-label={t('midi.grid')}
+          className="h-8!"
+          value={div}
+          onChange={setDiv}
+          options={[
+            [1, '1/4'],
+            [2, '1/8'],
+            [3, '1/8T'],
+            [4, '1/16'],
+            [8, '1/32'],
+          ]}
+        />
+        <Button
+          size="sm"
+          onClick={() => put(notes.map((n) => ({ ...n, time: Math.min(r.duration - 0.01, q(n.time)) })))}
+        >
           {t('midi.quantize')}
         </Button>
         <Button size="sm" onClick={onImport}>
           <Upload className="size-3.5" />
           {t('midi.import')}
         </Button>
-        <Button size="sm" disabled={!notes.length} onClick={() => download(new Blob([writeMidi(notes, p.bpm)], { type: 'audio/midi' }), `${r.name || track.name}.mid`)}>
+        <Button
+          size="sm"
+          disabled={!notes.length}
+          onClick={() =>
+            download(
+              new Blob([writeMidi(notes, p.bpm)], { type: 'audio/midi' }),
+              `${r.name || track.name}.mid`,
+            )
+          }
+        >
           <Download className="size-3.5" />
           {t('midi.export')}
         </Button>
-        <input type="range" className="slider w-24!" aria-label={t('studio.zoom')} min={30} max={300} value={px} onChange={(e) => setPx(Number(e.target.value))} />
+        <input
+          type="range"
+          className="slider w-24!"
+          aria-label={t('studio.zoom')}
+          min={30}
+          max={300}
+          value={px}
+          onChange={(e) => setPx(Number(e.target.value))}
+        />
         {cur && (
           <div className="w-32">
-            <Slider label={t('midi.velocity')} value={Math.round(cur.velocity * 127)} min={1} max={127} onChange={(v) => put(notes.map((n, i) => (i === sel ? { ...n, velocity: v / 127 } : n)), 'vel')} />
+            <Slider
+              label={t('midi.velocity')}
+              value={Math.round(cur.velocity * 127)}
+              min={1}
+              max={127}
+              onChange={(v) =>
+                put(
+                  notes.map((n, i) => (i === sel ? { ...n, velocity: v / 127 } : n)),
+                  'vel',
+                )
+              }
+            />
           </div>
         )}
         <span className="text-xs text-muted">{t('midi.hint')}</span>
@@ -135,7 +196,14 @@ function Editor({ region: r, track, onImport }: { region: Region; track: Track; 
             {Array.from({ length: hi - lo + 1 }, (_, i) => {
               const m = hi - i
               return (
-                <button key={m} type="button" tabIndex={-1} onClick={() => hear(m)} className={`block w-full border-b border-line pe-1.5 text-end text-[10px] leading-[13px] ${NOTE_NAMES[m % 12]!.includes('#') ? 'bg-bg text-muted' : 'text-text'}`} style={{ height: ROW }}>
+                <button
+                  key={m}
+                  type="button"
+                  tabIndex={-1}
+                  onClick={() => hear(m)}
+                  className={`block w-full border-b border-line pe-1.5 text-end text-[10px] leading-[13px] ${NOTE_NAMES[m % 12]!.includes('#') ? 'bg-bg text-muted' : 'text-text'}`}
+                  style={{ height: ROW }}
+                >
                   {drums ? (DRUM[m] ?? '') : noteName(m)}
                 </button>
               )
@@ -163,18 +231,42 @@ function Editor({ region: r, track, onImport }: { region: Region; track: Track; 
               const d = drag.current
               if (!d) return
               const dt = (e.clientX - d.x) / px
-              const n = d.edge ? { ...d.n, duration: Math.max(step / 2, q(d.n.duration + dt)) } : { ...d.n, time: Math.max(0, Math.min(r.duration - 0.02, q(d.n.time + dt))), midi: Math.max(lo, Math.min(hi, d.n.midi - Math.round((e.clientY - d.y) / ROW))) }
-              put(notes.map((x, i) => (i === d.i ? n : x)), d.token)
+              const n = d.edge
+                ? { ...d.n, duration: Math.max(step / 2, q(d.n.duration + dt)) }
+                : {
+                    ...d.n,
+                    time: Math.max(0, Math.min(r.duration - 0.02, q(d.n.time + dt))),
+                    midi: Math.max(lo, Math.min(hi, d.n.midi - Math.round((e.clientY - d.y) / ROW))),
+                  }
+              put(
+                notes.map((x, i) => (i === d.i ? n : x)),
+                d.token,
+              )
             }}
             onPointerUp={() => {
               drag.current = null
             }}
           >
             {Array.from({ length: hi - lo + 1 }, (_, i) => (
-              <rect key={i} x="0" y={i * ROW} width={W} height={ROW} fill={NOTE_NAMES[(hi - i) % 12]!.includes('#') ? 'transparent' : 'var(--surface)'} />
+              <rect
+                key={i}
+                x="0"
+                y={i * ROW}
+                width={W}
+                height={ROW}
+                fill={NOTE_NAMES[(hi - i) % 12]!.includes('#') ? 'transparent' : 'var(--surface)'}
+              />
             ))}
             {Array.from({ length: Math.floor(r.duration / step) + 1 }, (_, i) => (
-              <line key={i} x1={i * step * px} x2={i * step * px} y1="0" y2={H} stroke="var(--line)" strokeOpacity={i % div ? 0.35 : 1} />
+              <line
+                key={i}
+                x1={i * step * px}
+                x2={i * step * px}
+                y1="0"
+                y2={H}
+                stroke="var(--line)"
+                strokeOpacity={i % div ? 0.35 : 1}
+              />
             ))}
             {notes.map((n, i) => (
               <g
@@ -197,17 +289,35 @@ function Editor({ region: r, track, onImport }: { region: Region; track: Track; 
                   setSel(null)
                 }}
                 onKeyDown={(e) => {
-                  const mv: Record<string, Partial<MidiNote>> = { ArrowUp: { midi: n.midi + 1 }, ArrowDown: { midi: n.midi - 1 }, ArrowLeft: { time: Math.max(0, n.time - step) }, ArrowRight: { time: n.time + step } }
+                  const mv: Record<string, Partial<MidiNote>> = {
+                    ArrowUp: { midi: n.midi + 1 },
+                    ArrowDown: { midi: n.midi - 1 },
+                    ArrowLeft: { time: Math.max(0, n.time - step) },
+                    ArrowRight: { time: n.time + step },
+                  }
                   if (e.key === 'Delete' || e.key === 'Backspace') {
                     put(notes.filter((_, j) => j !== i))
                     setSel(null)
-                  } else if (mv[e.key]) put(notes.map((x, j) => (j === i ? { ...x, ...mv[e.key] } : x)), 'midi-key')
+                  } else if (mv[e.key])
+                    put(
+                      notes.map((x, j) => (j === i ? { ...x, ...mv[e.key] } : x)),
+                      'midi-key',
+                    )
                   else return
                   e.preventDefault()
                   e.stopPropagation()
                 }}
               >
-                <rect x={n.time * px} y={(hi - n.midi) * ROW + 1} width={Math.max(4, n.duration * px - 1)} height={ROW - 2} rx="2" fill={`var(--t${track.color})`} fillOpacity={0.35 + n.velocity * 0.65} stroke={sel === i ? 'var(--text)' : 'transparent'} />
+                <rect
+                  x={n.time * px}
+                  y={(hi - n.midi) * ROW + 1}
+                  width={Math.max(4, n.duration * px - 1)}
+                  height={ROW - 2}
+                  rx="2"
+                  fill={`var(--t${track.color})`}
+                  fillOpacity={0.35 + n.velocity * 0.65}
+                  stroke={sel === i ? 'var(--text)' : 'transparent'}
+                />
               </g>
             ))}
           </svg>

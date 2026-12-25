@@ -11,7 +11,10 @@ export function auditionContext(): AudioContext {
 }
 
 /** Sound notes with the built-in string model. `gap` staggers them: 0 for block chords, ~0.03 for a strum. */
-export function playNotes(midis: number[], o: { gap?: number; inst?: InstrumentId; dur?: number } = {}): void {
+export function playNotes(
+  midis: number[],
+  o: { gap?: number; inst?: InstrumentId; dur?: number } = {},
+): void {
   const c = auditionContext()
   stopNotes()
   const g = c.createGain()
@@ -47,7 +50,10 @@ export function stopNotes(): void {
 }
 
 /** Sample-accurate standalone metronome. Returns a stop function. */
-export function startMetronome(get: () => { bpm: number; beats: number; subdivision: number }, onBeat: (beat: number) => void): () => void {
+export function startMetronome(
+  get: () => { bpm: number; beats: number; subdivision: number },
+  onBeat: (beat: number) => void,
+): () => void {
   const c = auditionContext()
   const buf = (accent: boolean) => {
     const d = click(accent, c.sampleRate)
@@ -73,10 +79,13 @@ export function startMetronome(get: () => { bpm: number; beats: number; subdivis
       s.connect(g).connect(c.destination)
       s.start(next)
       if (main) {
-        const t = setTimeout(() => {
-          timers.delete(t)
-          onBeat(beat)
-        }, Math.max(0, (next - c.currentTime) * 1000))
+        const t = setTimeout(
+          () => {
+            timers.delete(t)
+            onBeat(beat)
+          },
+          Math.max(0, (next - c.currentTime) * 1000),
+        )
         timers.add(t)
       }
       next += 60 / bpm / subdivision

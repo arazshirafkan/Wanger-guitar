@@ -51,11 +51,18 @@ function Cleanup({ region }: { region: Region }) {
       setNoise(r.noiseFloorDb > -62)
     })
   const silences = (h?.silence ?? []).filter((s) => s.end - s.start > 0.6)
-  const opts: CleanupOptions = { dc: true, ...(hum ? { hum: 'auto' as const } : {}), ...(click ? { declick: 6 } : {}), ...(noise ? { noise: { db: amount } } : {}) }
-  const change = <A,>(fn: (v: A) => void) => (v: A) => {
-    fn(v)
-    setOut(null)
+  const opts: CleanupOptions = {
+    dc: true,
+    ...(hum ? { hum: 'auto' as const } : {}),
+    ...(click ? { declick: 6 } : {}),
+    ...(noise ? { noise: { db: amount } } : {}),
   }
+  const change =
+    <A,>(fn: (v: A) => void) =>
+    (v: A) => {
+      fn(v)
+      setOut(null)
+    }
   return (
     <div className="grid h-full gap-5 overflow-y-auto p-4 md:grid-cols-2">
       <div>
@@ -100,7 +107,15 @@ function Cleanup({ region }: { region: Region }) {
               const trackId = useStudio.getState().trackId!
               update((p) => {
                 const owner = E.findRegion(p, region.id)?.track.id ?? trackId
-                return silences.reduce((q, s) => E.silenceRange(q, { start: region.start + s.start + 0.05, end: region.start + s.end - 0.05, trackIds: [owner] }), p)
+                return silences.reduce(
+                  (q, s) =>
+                    E.silenceRange(q, {
+                      start: region.start + s.start + 0.05,
+                      end: region.start + s.end - 0.05,
+                      trackIds: [owner],
+                    }),
+                  p,
+                )
               })
               toast(t('cleanup.silenceDone', { n: silences.length }))
             }}
@@ -111,29 +126,86 @@ function Cleanup({ region }: { region: Region }) {
         )}
       </div>
       <div className="flex flex-col gap-3">
-        <Toggle label={t('cleanup.doHum')} hint={t('cleanup.doHumHint')} checked={hum} onChange={change(setHum)} />
-        <Toggle label={t('cleanup.doClick')} hint={t('cleanup.doClickHint')} checked={click} onChange={change(setClick)} />
-        <Toggle label={t('cleanup.doNoise')} hint={t('cleanup.doNoiseHint')} checked={noise} onChange={change(setNoise)} />
-        {noise && <Slider label={t('cleanup.amount')} value={amount} min={3} max={30} suffix=" dB" onChange={change(setAmount)} />}
+        <Toggle
+          label={t('cleanup.doHum')}
+          hint={t('cleanup.doHumHint')}
+          checked={hum}
+          onChange={change(setHum)}
+        />
+        <Toggle
+          label={t('cleanup.doClick')}
+          hint={t('cleanup.doClickHint')}
+          checked={click}
+          onChange={change(setClick)}
+        />
+        <Toggle
+          label={t('cleanup.doNoise')}
+          hint={t('cleanup.doNoiseHint')}
+          checked={noise}
+          onChange={change(setNoise)}
+        />
+        {noise && (
+          <Slider
+            label={t('cleanup.amount')}
+            value={amount}
+            min={3}
+            max={30}
+            suffix=" dB"
+            onChange={change(setAmount)}
+          />
+        )}
         <div className="flex flex-wrap gap-1.5">
-          <Button size="sm" variant="primary" disabled={busy || !(hum || click || noise)} onClick={() => run(job(t('panel.cleanup'), 'cleanup', { clip, opts }), setOut)}>
+          <Button
+            size="sm"
+            variant="primary"
+            disabled={busy || !(hum || click || noise)}
+            onClick={() => run(job(t('panel.cleanup'), 'cleanup', { clip, opts }), setOut)}
+          >
             {t('pitch.render')}
           </Button>
-          <Button size="sm" onClick={() => (after.stop(), before.playing ? before.stop() : void before.play(region.offset, region.offset + region.duration))}>
+          <Button
+            size="sm"
+            onClick={() => (
+              after.stop(),
+              before.playing
+                ? before.stop()
+                : void before.play(region.offset, region.offset + region.duration)
+            )}
+          >
             {before.playing ? <Square className="size-3.5" /> : <Play className="size-3.5" />}
             {t('pitch.before')}
           </Button>
-          <Button size="sm" disabled={!out} onClick={() => (before.stop(), after.playing ? after.stop() : void after.play(0))}>
+          <Button
+            size="sm"
+            disabled={!out}
+            onClick={() => (before.stop(), after.playing ? after.stop() : void after.play(0))}
+          >
             {after.playing ? <Square className="size-3.5" /> : <Play className="size-3.5" />}
             {t('pitch.after')}
           </Button>
-          <Button size="sm" disabled={!out} onClick={() => update((p) => E.mapRegions(p, [region.id], (q) => E.replaceAudio(q, out!.asset.id, out!.asset.length / out!.asset.sampleRate, t('panel.cleanup'))))}>
+          <Button
+            size="sm"
+            disabled={!out}
+            onClick={() =>
+              update((p) =>
+                E.mapRegions(p, [region.id], (q) =>
+                  E.replaceAudio(
+                    q,
+                    out!.asset.id,
+                    out!.asset.length / out!.asset.sampleRate,
+                    t('panel.cleanup'),
+                  ),
+                ),
+              )
+            }
+          >
             {t('pitch.apply')}
           </Button>
         </div>
         {out && (
           <p className="text-[13px] text-muted">
-            {out.hum ? t('cleanup.resultHum', { n: out.hum }) : ''} {click ? t('cleanup.resultClicks', { n: f.num(out.repairedClicks) }) : ''}
+            {out.hum ? t('cleanup.resultHum', { n: out.hum }) : ''}{' '}
+            {click ? t('cleanup.resultClicks', { n: f.num(out.repairedClicks) }) : ''}
           </p>
         )}
         <p className="text-xs text-muted">{t('pitch.safe')}</p>
@@ -171,17 +243,41 @@ export function TakesPanel() {
                 else setCur(k)
               }}
             >
-              {player.playing && cur?.id === k.id ? <Square className="size-3.5" /> : <Play className="size-3.5" />}
+              {player.playing && cur?.id === k.id ? (
+                <Square className="size-3.5" />
+              ) : (
+                <Play className="size-3.5" />
+              )}
               {cur?.id === k.id ? t('takes.listen') : t('takes.load')}
             </Button>
-            <Button size="sm" onClick={() => update((p) => E.mapTrack(p, track.id, (x) => E.chooseTake(x, k.id)))}>
+            <Button
+              size="sm"
+              onClick={() => update((p) => E.mapTrack(p, track.id, (x) => E.chooseTake(x, k.id)))}
+            >
               <Check className="size-3.5" />
               {t('takes.use')}
             </Button>
-            <Button size="sm" disabled={!usable} title={usable ? undefined : t('takes.needRange')} onClick={() => usable && update((p) => E.mapTrack(p, track.id, (x) => E.compTake(x, k.id, usable.start, usable.end)))}>
+            <Button
+              size="sm"
+              disabled={!usable}
+              title={usable ? undefined : t('takes.needRange')}
+              onClick={() =>
+                usable &&
+                update((p) => E.mapTrack(p, track.id, (x) => E.compTake(x, k.id, usable.start, usable.end)))
+              }
+            >
               {t('takes.useRange')}
             </Button>
-            <Button size="sm" variant="danger" aria-label={`${t('common.delete')}: ${k.name}`} onClick={() => update((p) => E.mapTrack(p, track.id, (x) => ({ ...x, takes: x.takes.filter((q) => q.id !== k.id) })))}>
+            <Button
+              size="sm"
+              variant="danger"
+              aria-label={`${t('common.delete')}: ${k.name}`}
+              onClick={() =>
+                update((p) =>
+                  E.mapTrack(p, track.id, (x) => ({ ...x, takes: x.takes.filter((q) => q.id !== k.id) })),
+                )
+              }
+            >
               <Trash2 className="size-3.5" />
             </Button>
           </li>
@@ -192,13 +288,58 @@ export function TakesPanel() {
 }
 
 /** One slider per job a singer thinks about; each maps to a real effect in the chain. */
-const MACROS: { id: string; type: string; param: string; min: number; max: number; def: number; unit: string; add: Record<string, number> }[] = [
-  { id: 'clarity', type: 'eq', param: 'highmidGain', min: 0, max: 8, def: 0, unit: ' dB', add: { hp: 100, highmidFreq: 3600 } },
-  { id: 'steady', type: 'compressor', param: 'threshold', min: -45, max: -5, def: -5, unit: ' dB', add: { ratio: 3.5, attack: 8, release: 110, makeup: 5 } },
+const MACROS: {
+  id: string
+  type: string
+  param: string
+  min: number
+  max: number
+  def: number
+  unit: string
+  add: Record<string, number>
+}[] = [
+  {
+    id: 'clarity',
+    type: 'eq',
+    param: 'highmidGain',
+    min: 0,
+    max: 8,
+    def: 0,
+    unit: ' dB',
+    add: { hp: 100, highmidFreq: 3600 },
+  },
+  {
+    id: 'steady',
+    type: 'compressor',
+    param: 'threshold',
+    min: -45,
+    max: -5,
+    def: -5,
+    unit: ' dB',
+    add: { ratio: 3.5, attack: 8, release: 110, makeup: 5 },
+  },
   { id: 'ess', type: 'deesser', param: 'amount', min: 0, max: 18, def: 0, unit: ' dB', add: {} },
   { id: 'double', type: 'stereo', param: 'double', min: 0, max: 60, def: 0, unit: '%', add: {} },
-  { id: 'echo', type: 'delay', param: 'mix', min: 0, max: 40, def: 0, unit: '%', add: { time: 280, feedback: 22 } },
-  { id: 'room', type: 'reverb', param: 'mix', min: 0, max: 50, def: 0, unit: '%', add: { decay: 1.7, predelay: 30 } },
+  {
+    id: 'echo',
+    type: 'delay',
+    param: 'mix',
+    min: 0,
+    max: 40,
+    def: 0,
+    unit: '%',
+    add: { time: 280, feedback: 22 },
+  },
+  {
+    id: 'room',
+    type: 'reverb',
+    param: 'mix',
+    min: 0,
+    max: 50,
+    def: 0,
+    unit: '%',
+    add: { decay: 1.7, predelay: 30 },
+  },
 ]
 const ORDER = ['gate', 'eq', 'compressor', 'deesser', 'stereo', 'delay', 'reverb']
 
@@ -214,7 +355,15 @@ export function VocalPanel() {
     return (
       <div className="p-5 text-sm">
         <p className="mb-3 text-muted">{t('vocal.none')}</p>
-        <Button size="sm" onClick={() => g().update((p) => ({ ...p, tracks: [...p.tracks, makeTrack(t('track.vocal'), 'audio', 'vocal', p.tracks.length)] }))}>
+        <Button
+          size="sm"
+          onClick={() =>
+            g().update((p) => ({
+              ...p,
+              tracks: [...p.tracks, makeTrack(t('track.vocal'), 'audio', 'vocal', p.tracks.length)],
+            }))
+          }
+        >
           {t('vocal.add')}
         </Button>
       </div>
@@ -222,15 +371,20 @@ export function VocalPanel() {
   const set = (m: (typeof MACROS)[number], v: number) => {
     const e = track.effects.find((x) => x.type === m.type)
     let next: EffectInstance[]
-    if (e) next = track.effects.map((x) => (x === e ? { ...x, bypass: false, params: { ...x.params, [m.param]: v } } : x))
+    if (e)
+      next = track.effects.map((x) =>
+        x === e ? { ...x, bypass: false, params: { ...x.params, [m.param]: v } } : x,
+      )
     else {
       const add = makeEffect(m.type, { ...m.add, [m.param]: v })
       const at = track.effects.findIndex((x) => ORDER.indexOf(x.type) > ORDER.indexOf(m.type))
-      next = at < 0 ? [...track.effects, add] : [...track.effects.slice(0, at), add, ...track.effects.slice(at)]
+      next =
+        at < 0 ? [...track.effects, add] : [...track.effects.slice(0, at), add, ...track.effects.slice(at)]
     }
     setChain(track.id, next, `macro:${track.id}:${m.id}`)
   }
-  const automate = (target: string) => g().set({ trackId: track.id, automation: { ...automation, [track.id]: target } })
+  const automate = (target: string) =>
+    g().set({ trackId: track.id, automation: { ...automation, [track.id]: target } })
   const region = sel?.track.id === track.id && sel.region.assetId ? sel.region : null
   return (
     <div className="grid h-full gap-x-8 gap-y-5 overflow-y-auto p-4 lg:grid-cols-[1.2fr_1fr_1fr]">
@@ -248,7 +402,19 @@ export function VocalPanel() {
             const v = e?.params[m.param] ?? m.def
             // lower threshold means more compression, so that slider runs backwards
             const flip = m.type === 'compressor'
-            return <Slider key={m.id} label={t(`vocal.${m.id}` as MsgKey)} value={flip ? m.min + m.max - v : v} min={m.min} max={m.max} step={0.5} suffix="" digits={0} onChange={(x) => set(m, flip ? m.min + m.max - x : x)} />
+            return (
+              <Slider
+                key={m.id}
+                label={t(`vocal.${m.id}` as MsgKey)}
+                value={flip ? m.min + m.max - v : v}
+                min={m.min}
+                max={m.max}
+                step={0.5}
+                suffix=""
+                digits={0}
+                onChange={(x) => set(m, flip ? m.min + m.max - x : x)}
+              />
+            )
           })}
         </div>
       </Section>
@@ -260,7 +426,11 @@ export function VocalPanel() {
           <Button size="sm" disabled={!region} onClick={() => g().set({ panel: 'cleanup' })}>
             {t('vocal.clean')}
           </Button>
-          <Button size="sm" disabled={!track.takes.length} onClick={() => g().set({ panel: 'takes', trackId: track.id })}>
+          <Button
+            size="sm"
+            disabled={!track.takes.length}
+            onClick={() => g().set({ panel: 'takes', trackId: track.id })}
+          >
             {t('takes.open', { n: track.takes.length })}
           </Button>
           {!region && <p className="text-[13px] text-muted">{t('vocal.selectRegion')}</p>}
@@ -305,12 +475,36 @@ function Harmony({ track, region }: { track: Track; region: Region | null }) {
     if (!region) return
     setBusy(true)
     g()
-      .job(t('vocal.harmony'), 'stretch', { clip: { assetId: region.assetId!, offset: region.offset, duration: region.duration }, rate: 1, semitones: semis })
+      .job(t('vocal.harmony'), 'stretch', {
+        clip: { assetId: region.assetId!, offset: region.offset, duration: region.duration },
+        rate: 1,
+        semitones: semis,
+      })
       .then((a) =>
         g().update((p) => ({
           ...p,
           tracks: p.tracks.flatMap((k) =>
-            k.id === track.id ? [k, makeTrack(`${track.name} – ${name}`, 'audio', 'vocal', track.color + 1, { volumeDb: -10, pan: semis > 0 ? 0.35 : -0.35, sends: track.sends, regions: [makeRegion({ start: region.start + 0.012, duration: a.length / a.sampleRate, assetId: a.id, name, fadeIn: region.fadeIn, fadeOut: region.fadeOut, gainDb: region.gainDb })] })] : [k],
+            k.id === track.id
+              ? [
+                  k,
+                  makeTrack(`${track.name} – ${name}`, 'audio', 'vocal', track.color + 1, {
+                    volumeDb: -10,
+                    pan: semis > 0 ? 0.35 : -0.35,
+                    sends: track.sends,
+                    regions: [
+                      makeRegion({
+                        start: region.start + 0.012,
+                        duration: a.length / a.sampleRate,
+                        assetId: a.id,
+                        name,
+                        fadeIn: region.fadeIn,
+                        fadeOut: region.fadeOut,
+                        gainDb: region.gainDb,
+                      }),
+                    ],
+                  }),
+                ]
+              : [k],
           ),
         })),
       )

@@ -38,9 +38,31 @@ function useAssetMeta(id: string | undefined): AssetMeta | null {
   return m
 }
 
-type Drag = { kind: 'move' | 'start' | 'end' | 'fadeIn' | 'fadeOut'; x: number; base: Project; token: string; moved: boolean }
+type Drag = {
+  kind: 'move' | 'start' | 'end' | 'fadeIn' | 'fadeOut'
+  x: number
+  base: Project
+  token: string
+  moved: boolean
+}
 
-const RegionView = memo(function RegionView({ r, track, zoom, view, selected, height, audible }: { r: Region; track: Track; zoom: number; view: [number, number]; selected: boolean; height: number; audible: boolean }) {
+const RegionView = memo(function RegionView({
+  r,
+  track,
+  zoom,
+  view,
+  selected,
+  height,
+  audible,
+}: {
+  r: Region
+  track: Track
+  zoom: number
+  view: [number, number]
+  selected: boolean
+  height: number
+  audible: boolean
+}) {
   const t = useT()
   const meta = useAssetMeta(r.assetId)
   const peaks = usePeaks(r.assetId)
@@ -63,8 +85,30 @@ const RegionView = memo(function RegionView({ r, track, zoom, view, selected, he
       const ms = r.notes.map((n) => n.midi)
       const lo = Math.min(...ms, 60) - 2
       const hi = Math.max(...ms, 60) + 2
-      for (const n of r.notes) c.fillRect(n.time * zoom - a, h - ((n.midi - lo) / (hi - lo)) * h, Math.max(2, n.duration * zoom - 1), Math.max(2, h / (hi - lo)))
-    } else if (peaks && meta) drawWave(c, peaks, { sampleRate: meta.sampleRate, offset: r.offset, duration: r.duration, reverse: r.reverse, gain: Math.pow(10, r.gainDb / 20) }, -a, 0, w, h, [0, cw])
+      for (const n of r.notes)
+        c.fillRect(
+          n.time * zoom - a,
+          h - ((n.midi - lo) / (hi - lo)) * h,
+          Math.max(2, n.duration * zoom - 1),
+          Math.max(2, h / (hi - lo)),
+        )
+    } else if (peaks && meta)
+      drawWave(
+        c,
+        peaks,
+        {
+          sampleRate: meta.sampleRate,
+          offset: r.offset,
+          duration: r.duration,
+          reverse: r.reverse,
+          gain: Math.pow(10, r.gainDb / 20),
+        },
+        -a,
+        0,
+        w,
+        h,
+        [0, cw],
+      )
     // fades
     c.strokeStyle = cssVar('--text')
     c.lineWidth = 1.2
@@ -116,13 +160,18 @@ const RegionView = memo(function RegionView({ r, track, zoom, view, selected, he
       const o = r0(d.base)
       const at = snap((d.kind === 'start' ? o.start : o.start + o.duration) + dt)
       const limit = meta ? meta.length / meta.sampleRate : Infinity
-      s.update(() => E.mapRegions(d.base, [r.id], (q) => E.trimRegion(q, d.kind as 'start' | 'end', at, limit)), d.token)
+      s.update(
+        () => E.mapRegions(d.base, [r.id], (q) => E.trimRegion(q, d.kind as 'start' | 'end', at, limit)),
+        d.token,
+      )
     } else {
       const o = r0(d.base)
       s.update(
         () =>
           E.mapRegions(d.base, [r.id], (q) =>
-            d.kind === 'fadeIn' ? { ...q, fadeIn: Math.max(0, Math.min(o.duration - o.fadeOut, o.fadeIn + dt)) } : { ...q, fadeOut: Math.max(0, Math.min(o.duration - o.fadeIn, o.fadeOut - dt)) },
+            d.kind === 'fadeIn'
+              ? { ...q, fadeIn: Math.max(0, Math.min(o.duration - o.fadeOut, o.fadeIn + dt)) }
+              : { ...q, fadeOut: Math.max(0, Math.min(o.duration - o.fadeIn, o.fadeOut - dt)) },
           ),
         d.token,
       )
@@ -154,7 +203,11 @@ const RegionView = memo(function RegionView({ r, track, zoom, view, selected, he
       role="button"
       tabIndex={0}
       aria-pressed={selected}
-      aria-label={t('timeline.region', { name: r.name || track.name, a: r.start.toFixed(1), d: r.duration.toFixed(1) })}
+      aria-label={t('timeline.region', {
+        name: r.name || track.name,
+        a: r.start.toFixed(1),
+        d: r.duration.toFixed(1),
+      })}
       data-region={r.id}
       onPointerDown={down('move')}
       onPointerMove={move}
@@ -162,49 +215,136 @@ const RegionView = memo(function RegionView({ r, track, zoom, view, selected, he
       onPointerCancel={up}
       onKeyDown={key}
       onDoubleClick={() => useStudio.getState().set({ panel: r.notes ? 'midi' : 'pitch' })}
-      className={cx('group absolute top-1 overflow-hidden rounded-[4px] border bg-raised outline-offset-0', selected ? 'z-10 border-text' : 'border-line', (r.muted || !audible) && 'opacity-45')}
-      style={{ left: x, width: w, height: height - 8, touchAction: selected ? 'none' : 'pan-x pan-y', borderTopColor: selected ? undefined : `var(${color})`, borderTopWidth: 2 }}
+      className={cx(
+        'group absolute top-1 overflow-hidden rounded-[4px] border bg-raised outline-offset-0',
+        selected ? 'z-10 border-text' : 'border-line',
+        (r.muted || !audible) && 'opacity-45',
+      )}
+      style={{
+        left: x,
+        width: w,
+        height: height - 8,
+        touchAction: selected ? 'none' : 'pan-x pan-y',
+        borderTopColor: selected ? undefined : `var(${color})`,
+        borderTopWidth: 2,
+      }}
     >
-      <span className="pointer-events-none sticky start-1 z-10 block w-fit max-w-full truncate px-1 text-[11px] leading-4 text-text">{r.name || track.name}</span>
-      {visible && <canvas ref={canvas} className="pointer-events-none absolute top-4 bottom-0.5" style={{ left: a, width: b - a, height: height - 30 }} />}
-      <span className={cx(handle, 'left-0')} onPointerDown={down('start')} onPointerMove={move} onPointerUp={up} />
-      <span className={cx(handle, 'right-0')} onPointerDown={down('end')} onPointerMove={move} onPointerUp={up} />
+      <span className="pointer-events-none sticky start-1 z-10 block w-fit max-w-full truncate px-1 text-[11px] leading-4 text-text">
+        {r.name || track.name}
+      </span>
+      {visible && (
+        <canvas
+          ref={canvas}
+          className="pointer-events-none absolute top-4 bottom-0.5"
+          style={{ left: a, width: b - a, height: height - 30 }}
+        />
+      )}
+      <span
+        className={cx(handle, 'left-0')}
+        onPointerDown={down('start')}
+        onPointerMove={move}
+        onPointerUp={up}
+      />
+      <span
+        className={cx(handle, 'right-0')}
+        onPointerDown={down('end')}
+        onPointerMove={move}
+        onPointerUp={up}
+      />
       {selected && w > 40 && !r.notes && (
         <>
-          <span className="absolute top-4 size-3 -translate-x-1/2 cursor-ew-resize rounded-full border border-bg bg-text" style={{ left: Math.max(8, r.fadeIn * zoom) }} onPointerDown={down('fadeIn')} onPointerMove={move} onPointerUp={up} />
-          <span className="absolute top-4 size-3 translate-x-1/2 cursor-ew-resize rounded-full border border-bg bg-text" style={{ right: Math.max(8, r.fadeOut * zoom) }} onPointerDown={down('fadeOut')} onPointerMove={move} onPointerUp={up} />
+          <span
+            className="absolute top-4 size-3 -translate-x-1/2 cursor-ew-resize rounded-full border border-bg bg-text"
+            style={{ left: Math.max(8, r.fadeIn * zoom) }}
+            onPointerDown={down('fadeIn')}
+            onPointerMove={move}
+            onPointerUp={up}
+          />
+          <span
+            className="absolute top-4 size-3 translate-x-1/2 cursor-ew-resize rounded-full border border-bg bg-text"
+            style={{ right: Math.max(8, r.fadeOut * zoom) }}
+            onPointerDown={down('fadeOut')}
+            onPointerMove={move}
+            onPointerUp={up}
+          />
         </>
       )}
     </div>
   )
 })
 
-function TrackHead({ track, width, selected, height, index, count }: { track: Track; width: number; selected: boolean; height: number; index: number; count: number }) {
+function TrackHead({
+  track,
+  width,
+  selected,
+  height,
+  index,
+  count,
+}: {
+  track: Track
+  width: number
+  selected: boolean
+  height: number
+  index: number
+  count: number
+}) {
   const t = useT()
   const s = useStudio.getState
-  const upd = (x: Partial<Track>, k?: string) => s().update((p) => E.mapTrack(p, track.id, (q) => ({ ...q, ...x })), k)
+  const upd = (x: Partial<Track>, k?: string) =>
+    s().update((p) => E.mapTrack(p, track.id, (q) => ({ ...q, ...x })), k)
   const small = width < 150
   const toggle = (on: boolean, label: string, letter: string, tone: string, x: Partial<Track>) => (
-    <button type="button" aria-pressed={on} aria-label={`${label}: ${track.name}`} title={label} onClick={() => upd(x)} className={cx('size-6 rounded-sm text-[11px] font-bold', on ? tone : 'bg-raised text-muted hover:text-text')}>
+    <button
+      type="button"
+      aria-pressed={on}
+      aria-label={`${label}: ${track.name}`}
+      title={label}
+      onClick={() => upd(x)}
+      className={cx(
+        'size-6 rounded-sm text-[11px] font-bold',
+        on ? tone : 'bg-raised text-muted hover:text-text',
+      )}
+    >
       {letter}
     </button>
   )
   return (
     <div
-      className={cx('sticky left-0 z-20 flex shrink-0 flex-col justify-between border-e border-b border-line px-2 py-1.5', selected ? 'bg-raised' : 'bg-surface')}
+      className={cx(
+        'sticky left-0 z-20 flex shrink-0 flex-col justify-between border-e border-b border-line px-2 py-1.5',
+        selected ? 'bg-raised' : 'bg-surface',
+      )}
       style={{ width, height, boxShadow: `inset 3px 0 0 var(--t${track.color})` }}
       onPointerDown={() => s().set({ trackId: track.id })}
     >
       <div className="flex items-center gap-1">
-        <button type="button" onClick={() => s().set({ trackId: track.id, selected: new Set() })} aria-pressed={selected} className="min-w-0 flex-1 truncate ps-1 text-start text-[13px] font-medium" dir="auto">
+        <button
+          type="button"
+          onClick={() => s().set({ trackId: track.id, selected: new Set() })}
+          aria-pressed={selected}
+          className="min-w-0 flex-1 truncate ps-1 text-start text-[13px] font-medium"
+          dir="auto"
+        >
           {track.name}
         </button>
         {!small && (
           <span className="flex opacity-0 focus-within:opacity-100 hover:opacity-100 [div:hover>&]:opacity-100">
-            <button type="button" aria-label={`${t('track.up')}: ${track.name}`} disabled={index === 0} onClick={() => s().update((p) => E.moveTrack(p, track.id, -1))} className="text-muted hover:text-text disabled:opacity-30">
+            <button
+              type="button"
+              aria-label={`${t('track.up')}: ${track.name}`}
+              disabled={index === 0}
+              onClick={() => s().update((p) => E.moveTrack(p, track.id, -1))}
+              className="text-muted hover:text-text disabled:opacity-30"
+            >
               <ChevronUp className="size-3.5" />
             </button>
-            <button type="button" aria-label={`${t('track.down')}: ${track.name}`} disabled={index === count - 1} onClick={() => s().update((p) => E.moveTrack(p, track.id, 1))} className="text-muted hover:text-text disabled:opacity-30">
+            <button
+              type="button"
+              aria-label={`${t('track.down')}: ${track.name}`}
+              disabled={index === count - 1}
+              onClick={() => s().update((p) => E.moveTrack(p, track.id, 1))}
+              className="text-muted hover:text-text disabled:opacity-30"
+            >
               <ChevronDown className="size-3.5" />
             </button>
           </span>
@@ -219,37 +359,93 @@ function TrackHead({ track, width, selected, height, index, count }: { track: Tr
             aria-pressed={track.armed}
             aria-label={`${t('track.arm')}: ${track.name}`}
             title={t('track.arm')}
-            onClick={() => s().update((p) => ({ ...p, tracks: p.tracks.map((q) => ({ ...q, armed: q.id === track.id ? !track.armed : false })) }))}
-            className={cx('flex size-6 items-center justify-center rounded-sm', track.armed ? 'bg-rec text-bg' : 'bg-raised text-muted hover:text-text')}
+            onClick={() =>
+              s().update((p) => ({
+                ...p,
+                tracks: p.tracks.map((q) => ({ ...q, armed: q.id === track.id ? !track.armed : false })),
+              }))
+            }
+            className={cx(
+              'flex size-6 items-center justify-center rounded-sm',
+              track.armed ? 'bg-rec text-bg' : 'bg-raised text-muted hover:text-text',
+            )}
           >
             <Circle className="size-3 fill-current" />
           </button>
         )}
-        {!small && <input type="range" className="slider ms-1 min-w-0 flex-1" aria-label={`${t('mixer.volume')}: ${track.name}`} aria-valuetext={`${track.volumeDb.toFixed(1)} dB`} min={-60} max={12} step={0.5} value={track.volumeDb} onChange={(e) => upd({ volumeDb: Number(e.target.value) }, `vol:${track.id}`)} />}
+        {!small && (
+          <input
+            type="range"
+            className="slider ms-1 min-w-0 flex-1"
+            aria-label={`${t('mixer.volume')}: ${track.name}`}
+            aria-valuetext={`${track.volumeDb.toFixed(1)} dB`}
+            min={-60}
+            max={12}
+            step={0.5}
+            value={track.volumeDb}
+            onChange={(e) => upd({ volumeDb: Number(e.target.value) }, `vol:${track.id}`)}
+          />
+        )}
       </div>
       <Meter pick={(m) => m.tracks[track.id]} className="h-1!" />
     </div>
   )
 }
 
-function AutomationRow({ track, target, zoom, width, headWidth }: { track: Track; target: string; zoom: number; width: number; headWidth: number }) {
+function AutomationRow({
+  track,
+  target,
+  zoom,
+  width,
+  headWidth,
+}: {
+  track: Track
+  target: string
+  zoom: number
+  width: number
+  headWidth: number
+}) {
   const t = useT()
   const targets = automationTargets(track, t)
   const tg = targets.find((x) => x.id === target) ?? targets[0]!
-  const lane: AutomationLane = track.automation.find((a) => a.target === tg.id) ?? { target: tg.id, enabled: true, points: [] }
+  const lane: AutomationLane = track.automation.find((a) => a.target === tg.id) ?? {
+    target: tg.id,
+    enabled: true,
+    points: [],
+  }
   const s = useStudio.getState
   const drag = useRef<{ i: number; token: string } | null>(null)
   const [sel, setSel] = useState<number | null>(null)
   const H = AUTO_LANE - 10
   const Y = (v: number) => 5 + H * (1 - (v - tg.min) / (tg.max - tg.min))
   const V = (y: number) => Math.max(tg.min, Math.min(tg.max, tg.min + (1 - (y - 5) / H) * (tg.max - tg.min)))
-  const put = (points: AutomationLane['points'], key?: string) => s().update((p) => E.mapTrack(p, track.id, (q) => ({ ...q, automation: [...q.automation.filter((a) => a.target !== tg.id), { ...lane, points }] })), key)
+  const put = (points: AutomationLane['points'], key?: string) =>
+    s().update(
+      (p) =>
+        E.mapTrack(p, track.id, (q) => ({
+          ...q,
+          automation: [...q.automation.filter((a) => a.target !== tg.id), { ...lane, points }],
+        })),
+      key,
+    )
   const pts = lane.points
-  const path = pts.length ? `M0 ${Y(pts[0]!.value)}` + pts.map((p) => `L${p.time * zoom} ${Y(p.value)}`).join('') + `L${width} ${Y(pts[pts.length - 1]!.value)}` : `M0 ${Y(tg.def)}L${width} ${Y(tg.def)}`
+  const path = pts.length
+    ? `M0 ${Y(pts[0]!.value)}` +
+      pts.map((p) => `L${p.time * zoom} ${Y(p.value)}`).join('') +
+      `L${width} ${Y(pts[pts.length - 1]!.value)}`
+    : `M0 ${Y(tg.def)}L${width} ${Y(tg.def)}`
   return (
     <div className="flex">
-      <div className="sticky left-0 z-20 flex shrink-0 flex-col justify-center gap-1 border-e border-b border-line bg-surface px-2" style={{ width: headWidth, height: AUTO_LANE }}>
-        <select aria-label={t('automation.target')} className="field h-6! w-full px-1! text-[11px]!" value={tg.id} onChange={(e) => s().set({ automation: { ...s().automation, [track.id]: e.target.value } })}>
+      <div
+        className="sticky left-0 z-20 flex shrink-0 flex-col justify-center gap-1 border-e border-b border-line bg-surface px-2"
+        style={{ width: headWidth, height: AUTO_LANE }}
+      >
+        <select
+          aria-label={t('automation.target')}
+          className="field h-6! w-full px-1! text-[11px]!"
+          value={tg.id}
+          onChange={(e) => s().set({ automation: { ...s().automation, [track.id]: e.target.value } })}
+        >
           {targets.map((x) => (
             <option key={x.id} value={x.id}>
               {x.label}
@@ -257,7 +453,20 @@ function AutomationRow({ track, target, zoom, width, headWidth }: { track: Track
           ))}
         </select>
         <div className="flex justify-between text-[11px] text-muted">
-          <button type="button" className="hover:text-text" onClick={() => s().update((p) => E.mapTrack(p, track.id, (q) => ({ ...q, automation: q.automation.map((a) => (a.target === tg.id ? { ...a, enabled: !a.enabled } : a)) })))}>
+          <button
+            type="button"
+            className="hover:text-text"
+            onClick={() =>
+              s().update((p) =>
+                E.mapTrack(p, track.id, (q) => ({
+                  ...q,
+                  automation: q.automation.map((a) =>
+                    a.target === tg.id ? { ...a, enabled: !a.enabled } : a,
+                  ),
+                })),
+              )
+            }
+          >
             {lane.enabled ? t('automation.on') : t('automation.off')}
           </button>
           <button type="button" className="hover:text-text" onClick={() => put([])}>
@@ -274,7 +483,10 @@ function AutomationRow({ track, target, zoom, width, headWidth }: { track: Track
         onPointerDown={(e) => {
           const r = e.currentTarget.getBoundingClientRect()
           const time = E.snapTime(s().project!, (e.clientX - r.left) / zoom, e.altKey ? 'off' : s().snap)
-          const next = [...pts.filter((p) => Math.abs(p.time - time) > 0.005), { time, value: V(e.clientY - r.top) }].sort((a, b) => a.time - b.time)
+          const next = [
+            ...pts.filter((p) => Math.abs(p.time - time) > 0.005),
+            { time, value: V(e.clientY - r.top) },
+          ].sort((a, b) => a.time - b.time)
           const token = `drag:${uid()}`
           put(next, token)
           const i = next.findIndex((p) => p.time === time)
@@ -286,14 +498,27 @@ function AutomationRow({ track, target, zoom, width, headWidth }: { track: Track
           const d = drag.current
           if (!d) return
           const r = e.currentTarget.getBoundingClientRect()
-          const time = Math.max(pts[d.i - 1] ? pts[d.i - 1]!.time + 0.005 : 0, Math.min(pts[d.i + 1] ? pts[d.i + 1]!.time - 0.005 : Infinity, (e.clientX - r.left) / zoom))
-          put(pts.map((p, i) => (i === d.i ? { time, value: V(e.clientY - r.top) } : p)), d.token)
+          const time = Math.max(
+            pts[d.i - 1] ? pts[d.i - 1]!.time + 0.005 : 0,
+            Math.min(pts[d.i + 1] ? pts[d.i + 1]!.time - 0.005 : Infinity, (e.clientX - r.left) / zoom),
+          )
+          put(
+            pts.map((p, i) => (i === d.i ? { time, value: V(e.clientY - r.top) } : p)),
+            d.token,
+          )
         }}
         onPointerUp={() => {
           drag.current = null
         }}
       >
-        <path d={path} fill="none" stroke={lane.enabled && pts.length ? 'var(--warn)' : 'var(--muted)'} strokeWidth="1.5" strokeDasharray={pts.length ? undefined : '4 4'} pointerEvents="none" />
+        <path
+          d={path}
+          fill="none"
+          stroke={lane.enabled && pts.length ? 'var(--warn)' : 'var(--muted)'}
+          strokeWidth="1.5"
+          strokeDasharray={pts.length ? undefined : '4 4'}
+          pointerEvents="none"
+        />
         {pts.map((p, i) => (
           <circle
             key={i}
@@ -317,7 +542,21 @@ function AutomationRow({ track, target, zoom, width, headWidth }: { track: Track
             onKeyDown={(e) => {
               const step = (tg.max - tg.min) / 50
               if (e.key === 'Delete' || e.key === 'Backspace') put(pts.filter((_, j) => j !== i))
-              else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') put(pts.map((q, j) => (j === i ? { ...q, value: Math.max(tg.min, Math.min(tg.max, q.value + (e.key === 'ArrowUp' ? step : -step))) } : q)), 'auto-key')
+              else if (e.key === 'ArrowUp' || e.key === 'ArrowDown')
+                put(
+                  pts.map((q, j) =>
+                    j === i
+                      ? {
+                          ...q,
+                          value: Math.max(
+                            tg.min,
+                            Math.min(tg.max, q.value + (e.key === 'ArrowUp' ? step : -step)),
+                          ),
+                        }
+                      : q,
+                  ),
+                  'auto-key',
+                )
               else return
               e.preventDefault()
               e.stopPropagation()
@@ -339,12 +578,19 @@ function Playhead({ zoom, head }: { zoom: number; head: number }) {
       const x = head + playhead.time * zoom
       el.style.transform = `translateX(${x}px)`
       const sc = el.closest<HTMLElement>('[data-scroll]')
-      if (sc && useStudio.getState().playing && (x > sc.scrollLeft + sc.clientWidth - 40 || x < sc.scrollLeft + head)) sc.scrollLeft = x - head - 60
+      if (
+        sc &&
+        useStudio.getState().playing &&
+        (x > sc.scrollLeft + sc.clientWidth - 40 || x < sc.scrollLeft + head)
+      )
+        sc.scrollLeft = x - head - 60
     }
     f()
     return onPlayhead(f)
   }, [zoom, head])
-  return <div ref={ref} className="pointer-events-none absolute inset-y-0 left-0 z-10 w-px bg-text" aria-hidden />
+  return (
+    <div ref={ref} className="pointer-events-none absolute inset-y-0 left-0 z-10 w-px bg-text" aria-hidden />
+  )
 }
 
 export function Timeline() {
@@ -414,15 +660,25 @@ export function Timeline() {
   const laneMove = (e: React.PointerEvent) => {
     const b = band.current
     if (!b || Math.abs(e.clientX - b.x) < 5) return
-    const to = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-track]')?.dataset.track ?? b.from
+    const to =
+      document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-track]')?.dataset.track ??
+      b.from
     const i = p.tracks.findIndex((k) => k.id === b.from)
     const j = p.tracks.findIndex((k) => k.id === to)
     const a = E.snapTime(p, b.time, snap)
     const z = E.snapTime(p, timeAt(e), snap)
-    if (Math.abs(a - z) > 0.001) get().set({ range: { start: Math.min(a, z), end: Math.max(a, z), trackIds: p.tracks.slice(Math.min(i, j), Math.max(i, j) + 1).map((k) => k.id) } })
+    if (Math.abs(a - z) > 0.001)
+      get().set({
+        range: {
+          start: Math.min(a, z),
+          end: Math.max(a, z),
+          trackIds: p.tracks.slice(Math.min(i, j), Math.max(i, j) + 1).map((k) => k.id),
+        },
+      })
   }
   const laneUp = (e: React.PointerEvent) => {
-    if (e.pointerType === 'touch' || (band.current && !get().range)) get().seek(E.snapTime(p, timeAt(e), e.altKey ? 'off' : snap))
+    if (e.pointerType === 'touch' || (band.current && !get().range))
+      get().seek(E.snapTime(p, timeAt(e), e.altKey ? 'off' : snap))
     band.current = null
   }
 
@@ -435,12 +691,34 @@ export function Timeline() {
   const grid = beat * zoom >= 9 ? beat * zoom : bar * zoom * (bar * zoom < 6 ? every : 1)
 
   return (
-    <div ref={scroller} data-scroll dir="ltr" onScroll={onScroll} className="relative min-h-0 flex-1 overflow-auto bg-bg" role="region" aria-label={t('timeline.title')}>
+    <div
+      ref={scroller}
+      data-scroll
+      dir="ltr"
+      onScroll={onScroll}
+      className="relative min-h-0 flex-1 overflow-auto bg-bg"
+      role="region"
+      aria-label={t('timeline.title')}
+    >
       <div className="relative" style={{ width: head + width, minHeight: '100%' }}>
         <div className="sticky top-0 z-30 flex" style={{ height: RULER }}>
-          <div className="sticky left-0 z-10 flex shrink-0 items-center justify-between border-e border-b border-line bg-surface px-2 text-[11px] text-muted" style={{ width: head }}>
+          <div
+            className="sticky left-0 z-10 flex shrink-0 items-center justify-between border-e border-b border-line bg-surface px-2 text-[11px] text-muted"
+            style={{ width: head }}
+          >
             <span className="truncate">{t('timeline.tracks', { n: p.tracks.length })}</span>
-            <IconButton label={t('marker.add')} onClick={() => get().update((q) => ({ ...q, markers: [...q.markers, { id: uid(), time: playhead.time, name: t('marker.name', { n: q.markers.length + 1 }) }].sort((a, b) => a.time - b.time) }))}>
+            <IconButton
+              label={t('marker.add')}
+              onClick={() =>
+                get().update((q) => ({
+                  ...q,
+                  markers: [
+                    ...q.markers,
+                    { id: uid(), time: playhead.time, name: t('marker.name', { n: q.markers.length + 1 }) },
+                  ].sort((a, b) => a.time - b.time),
+                }))
+              }
+            >
               <Flag />
             </IconButton>
           </div>
@@ -469,17 +747,31 @@ export function Timeline() {
               const now = timeAt(e)
               if (!d.moved && Math.abs(now - d.a) * zoom < 6) return
               d.moved = true
-              const [a, z] = [E.snapTime(p, Math.min(d.a, now), snap), E.snapTime(p, Math.max(d.a, now), snap)]
-              if (z - a > 0.02) get().update((q) => ({ ...q, loop: { enabled: true, start: a, end: z } }), d.token)
+              const [a, z] = [
+                E.snapTime(p, Math.min(d.a, now), snap),
+                E.snapTime(p, Math.max(d.a, now), snap),
+              ]
+              if (z - a > 0.02)
+                get().update((q) => ({ ...q, loop: { enabled: true, start: a, end: z } }), d.token)
             }}
             onPointerUp={(e) => {
-              if (rdrag.current && !rdrag.current.moved) get().seek(E.snapTime(p, timeAt(e), e.altKey ? 'off' : snap))
+              if (rdrag.current && !rdrag.current.moved)
+                get().seek(E.snapTime(p, timeAt(e), e.altKey ? 'off' : snap))
               rdrag.current = null
             }}
           >
-            {p.loop.enabled && <span className="absolute inset-y-0 border-x border-accent bg-accent/25" style={{ left: p.loop.start * zoom, width: (p.loop.end - p.loop.start) * zoom }} />}
+            {p.loop.enabled && (
+              <span
+                className="absolute inset-y-0 border-x border-accent bg-accent/25"
+                style={{ left: p.loop.start * zoom, width: (p.loop.end - p.loop.start) * zoom }}
+              />
+            )}
             {bars.map((b) => (
-              <span key={b} className="num absolute bottom-0 h-4 border-s border-muted ps-1 text-[11px] leading-4 text-muted" style={{ left: b * bar * zoom }}>
+              <span
+                key={b}
+                className="num absolute bottom-0 h-4 border-s border-muted ps-1 text-[11px] leading-4 text-muted"
+                style={{ left: b * bar * zoom }}
+              >
                 {b + 1}
               </span>
             ))}
@@ -504,33 +796,78 @@ export function Timeline() {
         {p.tracks.map((track, i) => (
           <div key={track.id}>
             <div className="flex">
-              <TrackHead track={track} width={head} selected={trackId === track.id} height={laneH} index={i} count={p.tracks.length} />
+              <TrackHead
+                track={track}
+                width={head}
+                selected={trackId === track.id}
+                height={laneH}
+                index={i}
+                count={p.tracks.length}
+              />
               <div
                 data-track={track.id}
                 className={cx('relative border-b border-line', trackId === track.id && 'bg-surface/60')}
-                style={{ width, height: laneH, backgroundImage: 'linear-gradient(90deg, var(--line) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--line) 45%, transparent) 1px, transparent 1px)', backgroundSize: `${bar * zoom * (bar * zoom < 6 ? every : 1)}px 100%, ${grid}px 100%` }}
+                style={{
+                  width,
+                  height: laneH,
+                  backgroundImage:
+                    'linear-gradient(90deg, var(--line) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--line) 45%, transparent) 1px, transparent 1px)',
+                  backgroundSize: `${bar * zoom * (bar * zoom < 6 ? every : 1)}px 100%, ${grid}px 100%`,
+                }}
                 onPointerDown={laneDown(track.id)}
                 onPointerMove={laneMove}
                 onPointerUp={laneUp}
                 onDoubleClick={(e) => {
                   if (track.kind !== 'instrument' || e.target !== e.currentTarget) return
-                  const start = Math.floor(((e.nativeEvent.offsetX / zoom) / bar) + 1e-6) * bar
+                  const start = Math.floor(e.nativeEvent.offsetX / zoom / bar + 1e-6) * bar
                   const r = E.newMidiRegion(start, bar * 2, track.name)
                   get().update((q) => E.mapTrack(q, track.id, (k) => ({ ...k, regions: [...k.regions, r] })))
                   get().set({ selected: new Set([r.id]), panel: 'midi' })
                 }}
               >
                 {track.regions
-                  .filter((r) => r.start * zoom < view[1] + 200 && (r.start + r.duration) * zoom > view[0] - 200)
+                  .filter(
+                    (r) => r.start * zoom < view[1] + 200 && (r.start + r.duration) * zoom > view[0] - 200,
+                  )
                   .map((r) => (
-                    <RegionView key={r.id} r={r} track={track} zoom={zoom} view={view} selected={selected.has(r.id)} height={laneH} audible={audible.has(track.id)} />
+                    <RegionView
+                      key={r.id}
+                      r={r}
+                      track={track}
+                      zoom={zoom}
+                      view={view}
+                      selected={selected.has(r.id)}
+                      height={laneH}
+                      audible={audible.has(track.id)}
+                    />
                   ))}
-                {track.kind === 'bus' && <span className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-xs text-muted">{t('track.busHint')}</span>}
-                {track.kind === 'instrument' && !track.regions.length && <span className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-xs text-muted">{t('track.midiHint')}</span>}
-                {range?.trackIds.includes(track.id) && <span className="pointer-events-none absolute inset-y-0 z-10 border-x border-info bg-info/20" style={{ left: range.start * zoom, width: (range.end - range.start) * zoom }} />}
+                {track.kind === 'bus' && (
+                  <span className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-xs text-muted">
+                    {t('track.busHint')}
+                  </span>
+                )}
+                {track.kind === 'instrument' && !track.regions.length && (
+                  <span className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-xs text-muted">
+                    {t('track.midiHint')}
+                  </span>
+                )}
+                {range?.trackIds.includes(track.id) && (
+                  <span
+                    className="pointer-events-none absolute inset-y-0 z-10 border-x border-info bg-info/20"
+                    style={{ left: range.start * zoom, width: (range.end - range.start) * zoom }}
+                  />
+                )}
               </div>
             </div>
-            {automation[track.id] && <AutomationRow track={track} target={automation[track.id]!} zoom={zoom} width={width} headWidth={head} />}
+            {automation[track.id] && (
+              <AutomationRow
+                track={track}
+                target={automation[track.id]!}
+                zoom={zoom}
+                width={width}
+                headWidth={head}
+              />
+            )}
           </div>
         ))}
         <Playhead zoom={zoom} head={head} />

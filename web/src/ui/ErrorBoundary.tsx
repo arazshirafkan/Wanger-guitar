@@ -5,7 +5,10 @@ import { logError } from '@/lib/errors'
 import { useSettings } from '@/lib/settings'
 import { Button } from './kit'
 
-export class ErrorBoundary extends Component<{ children: ReactNode; resetKey?: string }, { error: Error | null; key?: string }> {
+export class ErrorBoundary extends Component<
+  { children: ReactNode; resetKey?: string },
+  { error: Error | null; key?: string }
+> {
   override state: { error: Error | null; key?: string } = { error: null }
   static getDerivedStateFromError(error: Error) {
     return { error }
@@ -23,7 +26,9 @@ export class ErrorBoundary extends Component<{ children: ReactNode; resetKey?: s
       <div role="alert" className="mx-auto max-w-lg px-5 py-16">
         <h1 className="text-xl">{translate(lang, 'error.title')}</h1>
         <p className="mt-2 text-muted">{translate(lang, 'error.body')}</p>
-        <pre className="ltr mt-4 overflow-x-auto rounded-md bg-raised p-3 text-xs">{this.state.error.message}</pre>
+        <pre className="ltr mt-4 overflow-x-auto rounded-md bg-raised p-3 text-xs">
+          {this.state.error.message}
+        </pre>
         <Button className="mt-4" variant="primary" onClick={() => location.reload()}>
           {translate(lang, 'error.reload')}
         </Button>

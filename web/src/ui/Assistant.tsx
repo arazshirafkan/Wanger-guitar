@@ -28,7 +28,21 @@ function context(page: string): AssistantContext {
   return {
     lang: useSettings.getState().lang,
     page,
-    ...(p ? { project: { id: p.id, name: p.name, bpm: p.bpm, key: p.key, tracks: p.tracks.map((k) => ({ name: k.name, role: k.role, effects: k.effects.filter((e) => !e.bypass).map((e) => e.type) })) } } : {}),
+    ...(p
+      ? {
+          project: {
+            id: p.id,
+            name: p.name,
+            bpm: p.bpm,
+            key: p.key,
+            tracks: p.tracks.map((k) => ({
+              name: k.name,
+              role: k.role,
+              effects: k.effects.filter((e) => !e.bypass).map((e) => e.type),
+            })),
+          },
+        }
+      : {}),
     ...(lib.lastMix && (!p || lib.lastMix.projectId === p.id) ? { mix: lib.lastMix.mix } : {}),
     ...(lib.lastReport ? { report: lib.lastReport } : {}),
     ...(lib.lastSong ? { song: lib.lastSong } : {}),
@@ -99,7 +113,13 @@ export default function Assistant() {
     const today = new Date().toDateString()
     const used = s.aiUsage.day === today ? s.aiUsage.count : 0
     try {
-      const a = await askModel(s.ai, next.map((m): ChatTurn => ({ role: m.role, content: m.text })), ctx, used, ac.current.signal)
+      const a = await askModel(
+        s.ai,
+        next.map((m): ChatTurn => ({ role: m.role, content: m.text })),
+        ctx,
+        used,
+        ac.current.signal,
+      )
       s.set({ aiUsage: { day: today, count: used + 1 } })
       setList([...next, { role: 'assistant', text: a.text, answer: a }])
     } catch (e) {
@@ -126,7 +146,10 @@ export default function Assistant() {
   const act = (a: AssistantAction) => {
     if (a.type === 'link')
       return (
-        <Link to={a.to} className="inline-flex h-8 items-center rounded-md border border-line px-2.5 text-[13px] font-medium hover:border-muted">
+        <Link
+          to={a.to}
+          className="inline-flex h-8 items-center rounded-md border border-line px-2.5 text-[13px] font-medium hover:border-muted"
+        >
           {a.label[i]}
         </Link>
       )
@@ -135,7 +158,10 @@ export default function Assistant() {
       const p = BUILTIN_PRESETS.find((x) => x.id === a.presetId)
       if (!track || !p)
         return (
-          <Link to="/presets" className="inline-flex h-8 items-center rounded-md border border-line px-2.5 text-[13px] font-medium hover:border-muted">
+          <Link
+            to="/presets"
+            className="inline-flex h-8 items-center rounded-md border border-line px-2.5 text-[13px] font-medium hover:border-muted"
+          >
             {p?.name}
           </Link>
         )
@@ -172,7 +198,10 @@ export default function Assistant() {
   }
 
   return (
-    <aside aria-label={t('assistant.title')} className="fixed inset-y-0 end-0 z-40 flex w-full max-w-sm flex-col border-s border-line bg-surface shadow-xl">
+    <aside
+      aria-label={t('assistant.title')}
+      className="fixed inset-y-0 end-0 z-40 flex w-full max-w-sm flex-col border-s border-line bg-surface shadow-xl"
+    >
       <header className="flex items-center justify-between border-b border-line py-2.5 ps-4 pe-2.5">
         <h2 className="text-base">{t('assistant.title')}</h2>
         <IconButton label={t('common.close')} onClick={close}>
@@ -184,11 +213,19 @@ export default function Assistant() {
           <div>
             <p className="mb-4 text-muted">{t('assistant.intro')}</p>
             <div className="flex flex-col items-start gap-1.5">
-              {(['assistant.try1', 'assistant.try2', 'assistant.try3', 'assistant.try4'] as const).map((k) => (
-                <button key={k} type="button" dir="auto" className="rounded-md border border-line px-3 py-1.5 text-start hover:border-muted" onClick={() => void ask(t(k))}>
-                  {t(k)}
-                </button>
-              ))}
+              {(['assistant.try1', 'assistant.try2', 'assistant.try3', 'assistant.try4'] as const).map(
+                (k) => (
+                  <button
+                    key={k}
+                    type="button"
+                    dir="auto"
+                    className="rounded-md border border-line px-3 py-1.5 text-start hover:border-muted"
+                    onClick={() => void ask(t(k))}
+                  >
+                    {t(k)}
+                  </button>
+                ),
+              )}
             </div>
           </div>
         )}
@@ -252,7 +289,12 @@ export default function Assistant() {
               }
             }}
           />
-          <Button type="submit" variant="primary" aria-label={t('assistant.send')} disabled={!q.trim() || busy}>
+          <Button
+            type="submit"
+            variant="primary"
+            aria-label={t('assistant.send')}
+            disabled={!q.trim() || busy}
+          >
             <Send className="size-4 rtl:-scale-x-100" />
           </Button>
         </div>
@@ -261,7 +303,9 @@ export default function Assistant() {
         ) : (
           <details className="mt-1.5 text-xs text-muted">
             <summary>{t('assistant.sends')}</summary>
-            <pre className="ltr mt-1 max-h-32 overflow-auto rounded-sm bg-bg p-2 whitespace-pre-wrap">{describeContext(context(pathname))}</pre>
+            <pre className="ltr mt-1 max-h-32 overflow-auto rounded-sm bg-bg p-2 whitespace-pre-wrap">
+              {describeContext(context(pathname))}
+            </pre>
           </details>
         )}
       </form>

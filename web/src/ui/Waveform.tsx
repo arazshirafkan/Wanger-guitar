@@ -35,7 +35,16 @@ export interface WaveView {
 }
 
 /** Draw min/max columns; cost depends on pixels, not on audio length. */
-export function drawWave(c: CanvasRenderingContext2D, peaks: Float32Array, v: WaveView, x0: number, y0: number, w: number, h: number, clip: [number, number] = [x0, x0 + w]): void {
+export function drawWave(
+  c: CanvasRenderingContext2D,
+  peaks: Float32Array,
+  v: WaveView,
+  x0: number,
+  y0: number,
+  w: number,
+  h: number,
+  clip: [number, number] = [x0, x0 + w],
+): void {
   const per = v.sampleRate / PEAK_BUCKET
   const mid = y0 + h / 2
   const g = (h / 2) * (v.gain ?? 1)
@@ -58,7 +67,8 @@ export function drawWave(c: CanvasRenderingContext2D, peaks: Float32Array, v: Wa
   c.fill()
 }
 
-export const cssVar = (name: string): string => getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+export const cssVar = (name: string): string =>
+  getComputedStyle(document.documentElement).getPropertyValue(name).trim()
 
 /** Size a canvas for the device pixel ratio and return a context scaled to CSS pixels. */
 export function prepareCanvas(el: HTMLCanvasElement): { c: CanvasRenderingContext2D; w: number; h: number } {
@@ -82,7 +92,27 @@ export interface Span {
 }
 
 /** Overview waveform with optional spans, a play position and click-to-seek. */
-export function WaveOverview({ assetId, sampleRate, duration, spans = [], position, selection, onSeek, label, height = 84 }: { assetId: string; sampleRate: number; duration: number; spans?: Span[]; position?: number; selection?: { start: number; end: number } | null; onSeek?: (t: number) => void; label: string; height?: number }) {
+export function WaveOverview({
+  assetId,
+  sampleRate,
+  duration,
+  spans = [],
+  position,
+  selection,
+  onSeek,
+  label,
+  height = 84,
+}: {
+  assetId: string
+  sampleRate: number
+  duration: number
+  spans?: Span[]
+  position?: number
+  selection?: { start: number; end: number } | null
+  onSeek?: (t: number) => void
+  label: string
+  height?: number
+}) {
   const ref = useRef<HTMLCanvasElement>(null)
   const peaks = usePeaks(assetId)
   useEffect(() => {

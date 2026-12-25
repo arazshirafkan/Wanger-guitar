@@ -1,4 +1,17 @@
-import { ArrowLeft, Circle, Download, HelpCircle, MessageCircleQuestion, Pause, Play, Redo2, Repeat, SkipBack, Timer, Undo2 } from 'lucide-react'
+import {
+  ArrowLeft,
+  Circle,
+  Download,
+  HelpCircle,
+  MessageCircleQuestion,
+  Pause,
+  Play,
+  Redo2,
+  Repeat,
+  SkipBack,
+  Timer,
+  Undo2,
+} from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router'
 import { setTempo } from '@/engine/edits'
@@ -50,7 +63,11 @@ function Clock() {
     return onPlayhead(f)
   }, [p])
   return (
-    <span ref={ref} className="ltr num flex h-9 min-w-28 items-baseline gap-2 rounded-md bg-bg px-2.5 leading-9" role="timer">
+    <span
+      ref={ref}
+      className="ltr num flex h-9 min-w-28 items-baseline gap-2 rounded-md bg-bg px-2.5 leading-9"
+      role="timer"
+    >
       <strong className="text-base">1.1</strong>
       <span className="text-xs text-muted">0:00.00</span>
     </span>
@@ -58,7 +75,23 @@ function Clock() {
 }
 
 /** Number box that commits on blur or Enter, so half-typed tempos never reach the engine. */
-export function NumberBox({ value, onCommit, min, max, label, width = 'w-16', digits = 0 }: { value: number; onCommit: (v: number) => void; min: number; max: number; label: string; width?: string; digits?: number }) {
+export function NumberBox({
+  value,
+  onCommit,
+  min,
+  max,
+  label,
+  width = 'w-16',
+  digits = 0,
+}: {
+  value: number
+  onCommit: (v: number) => void
+  min: number
+  max: number
+  label: string
+  width?: string
+  digits?: number
+}) {
   const shown = String(Number(value.toFixed(digits)))
   return (
     <input
@@ -107,8 +140,18 @@ export function TransportButtons() {
       <IconButton label={t('transport.toStart')} onClick={() => g().seek(0)}>
         <SkipBack />
       </IconButton>
-      <button type="button" aria-label={playing ? t('transport.pause') : t('transport.play')} title={playing ? t('transport.pause') : t('transport.play')} onClick={() => togglePlay(t)} className="inline-flex size-10 items-center justify-center rounded-full bg-accent text-accent-ink hover:brightness-110">
-        {playing ? <Pause className="size-5 fill-current" /> : <Play className="ms-0.5 size-5 fill-current" />}
+      <button
+        type="button"
+        aria-label={playing ? t('transport.pause') : t('transport.play')}
+        title={playing ? t('transport.pause') : t('transport.play')}
+        onClick={() => togglePlay(t)}
+        className="inline-flex size-10 items-center justify-center rounded-full bg-accent text-accent-ink hover:brightness-110"
+      >
+        {playing ? (
+          <Pause className="size-5 fill-current" />
+        ) : (
+          <Play className="ms-0.5 size-5 fill-current" />
+        )}
       </button>
       <button
         type="button"
@@ -117,14 +160,25 @@ export function TransportButtons() {
         aria-pressed={recording}
         disabled={locked}
         onClick={() => void toggleRecord(t)}
-        className={cx('inline-flex size-10 items-center justify-center rounded-full border-2 border-rec disabled:opacity-40', recording ? 'bg-rec text-bg' : 'text-rec hover:bg-rec/15')}
+        className={cx(
+          'inline-flex size-10 items-center justify-center rounded-full border-2 border-rec disabled:opacity-40',
+          recording ? 'bg-rec text-bg' : 'text-rec hover:bg-rec/15',
+        )}
       >
         <Circle className="size-4 fill-current" />
       </button>
-      <IconButton label={t('transport.loop')} active={p.loop.enabled} onClick={() => g().update((q) => ({ ...q, loop: { ...q.loop, enabled: !q.loop.enabled } }))}>
+      <IconButton
+        label={t('transport.loop')}
+        active={p.loop.enabled}
+        onClick={() => g().update((q) => ({ ...q, loop: { ...q.loop, enabled: !q.loop.enabled } }))}
+      >
         <Repeat />
       </IconButton>
-      <IconButton label={t('transport.metronome')} active={p.metronome} onClick={() => g().update((q) => ({ ...q, metronome: !q.metronome }))}>
+      <IconButton
+        label={t('transport.metronome')}
+        active={p.metronome}
+        onClick={() => g().update((q) => ({ ...q, metronome: !q.metronome }))}
+      >
         <Timer />
       </IconButton>
     </div>
@@ -165,7 +219,12 @@ export function TopBar({ onExport, onHelp }: { onExport: () => void; onHelp: () 
             else e.target.value = p.name
           }}
         />
-        <button type="button" onClick={() => void g().saveNow('manual')} className={cx('shrink-0 rounded-sm px-1 text-xs', save === 'error' ? 'text-rec' : 'text-muted')} title={t('studio.saveHint')}>
+        <button
+          type="button"
+          onClick={() => void g().saveNow('manual')}
+          className={cx('shrink-0 rounded-sm px-1 text-xs', save === 'error' ? 'text-rec' : 'text-muted')}
+          title={t('studio.saveHint')}
+        >
           <span role="status">{t(`save.${save}`)}</span>
         </button>
       </div>
@@ -182,21 +241,50 @@ export function TopBar({ onExport, onHelp }: { onExport: () => void; onHelp: () 
       </div>
       <Clock />
       <div className="hidden items-center gap-1.5 lg:flex">
-        <NumberBox label={t('studio.tempo')} value={p.bpm} min={20} max={400} digits={2} onCommit={(v) => g().update((q) => setTempo(q, v))} />
+        <NumberBox
+          label={t('studio.tempo')}
+          value={p.bpm}
+          min={20}
+          max={400}
+          digits={2}
+          onCommit={(v) => g().update((q) => setTempo(q, v))}
+        />
         <span className="text-xs text-muted">BPM</span>
-        <select dir="ltr" aria-label={t('studio.timeSignature')} className="field px-1!" value={p.timeSignature.join('/')} onChange={(e) => g().update((q) => ({ ...q, timeSignature: e.target.value.split('/').map(Number) as [number, number] }))}>
+        <select
+          dir="ltr"
+          aria-label={t('studio.timeSignature')}
+          className="field px-1!"
+          value={p.timeSignature.join('/')}
+          onChange={(e) =>
+            g().update((q) => ({
+              ...q,
+              timeSignature: e.target.value.split('/').map(Number) as [number, number],
+            }))
+          }
+        >
           {[...new Set([...SIGS, p.timeSignature.join('/')])].map((s) => (
             <option key={s}>{s}</option>
           ))}
         </select>
-        <select aria-label={t('studio.snap')} className="field px-1!" value={snap} onChange={(e) => g().set({ snap: e.target.value as SnapMode })}>
+        <select
+          aria-label={t('studio.snap')}
+          className="field px-1!"
+          value={snap}
+          onChange={(e) => g().set({ snap: e.target.value as SnapMode })}
+        >
           {SNAPS.map((s) => (
             <option key={s} value={s}>
               {t(`snap.${s}`)}
             </option>
           ))}
         </select>
-        <Button size="sm" variant="ghost" aria-pressed={countIn} className={countIn ? 'text-accent' : 'text-muted'} onClick={() => g().set({ countIn: !countIn })}>
+        <Button
+          size="sm"
+          variant="ghost"
+          aria-pressed={countIn}
+          className={countIn ? 'text-accent' : 'text-muted'}
+          onClick={() => g().set({ countIn: !countIn })}
+        >
           {t('transport.countIn')}
         </Button>
       </div>

@@ -4,7 +4,25 @@ import { Link, useNavigate, useSearchParams } from 'react-router'
 import { makeRegion, makeTrack } from '@/engine/factory'
 import { useFormat, useT } from '@/i18n'
 import type { Chord } from '@/lib/theory'
-import { chordById, chordName, chordPcs, CHORDS, diatonicChords, findVoicings, identifyChord, INTERVALS, matchingScales, mod12, NOTE_NAMES, pcName, prefersFlats, PROGRESSIONS, romanNumeral, scaleById, voicingNotes } from '@/lib/theory'
+import {
+  chordById,
+  chordName,
+  chordPcs,
+  CHORDS,
+  diatonicChords,
+  findVoicings,
+  identifyChord,
+  INTERVALS,
+  matchingScales,
+  mod12,
+  NOTE_NAMES,
+  pcName,
+  prefersFlats,
+  PROGRESSIONS,
+  romanNumeral,
+  scaleById,
+  voicingNotes,
+} from '@/lib/theory'
 import { playNotes } from '@/ui/audio'
 import { ChordDiagram, Fretboard } from '@/ui/Fretboard'
 import { Button, Empty, Field, IconButton, Page, Section, Select } from '@/ui/kit'
@@ -24,8 +42,11 @@ export default function ChordsPage() {
   const voicings = findVoicings(chord, tuning)
   const [prog, setProg] = useState<Chord[]>([])
   const [shape, setShape] = useState<(number | null)[]>([])
-  const set = (p: Partial<Record<'root' | 'type', string | number>>) => setQ({ root: String(p.root ?? root), type: String(p.type ?? def.id) }, { replace: true })
-  const picked = shape.flatMap((f, s) => (f !== null && f !== undefined && tuning[s] !== undefined ? [{ string: s, fret: f }] : []))
+  const set = (p: Partial<Record<'root' | 'type', string | number>>) =>
+    setQ({ root: String(p.root ?? root), type: String(p.type ?? def.id) }, { replace: true })
+  const picked = shape.flatMap((f, s) =>
+    f !== null && f !== undefined && tuning[s] !== undefined ? [{ string: s, fret: f }] : [],
+  )
   const found = identifyChord(picked.map((p) => tuning[p.string]! + p.fret))
   const strum = (c: Chord) => {
     const v = findVoicings(c, tuning)[0]
@@ -37,10 +58,43 @@ export default function ChordsPage() {
   const sendToStudio = async () => {
     const id = await createProject('custom', t, false, (p) => {
       const bar = (60 / p.bpm) * 4
-      const mk = (oct: number) => prog.map((c, i) => ({ c, i, notes: oct ? [48 + c.root > 55 ? 36 + c.root : 48 + c.root] : chordPcs(c).map((x) => 60 + x) }))
+      const mk = (oct: number) =>
+        prog.map((c, i) => ({
+          c,
+          i,
+          notes: oct ? [48 + c.root > 55 ? 36 + c.root : 48 + c.root] : chordPcs(c).map((x) => 60 + x),
+        }))
       const track = (name: string, inst: 'keys' | 'bass', oct: number, color: number) =>
-        makeTrack(name, 'instrument', inst, color, { instrument: inst, regions: [makeRegion({ start: 0, duration: bar * prog.length, name, notes: mk(oct).flatMap(({ i, notes }) => (oct ? [0, 1, 2, 3].map((b) => ({ time: i * bar + b * (bar / 4), duration: bar / 4 - 0.02, midi: notes[0]! - 12, velocity: b ? 0.6 : 0.85 })) : notes.map((midi) => ({ time: i * bar, duration: bar - 0.05, midi, velocity: 0.6 })))) })] })
-      return { ...p, name: prog.map((c) => chordName(c)).join(' '), loop: { enabled: true, start: 0, end: bar * prog.length }, tracks: [track(t('track.keys'), 'keys', 0, 3), track(t('track.bass'), 'bass', 1, 1), makeTrack(t('track.guitar'), 'audio', 'guitar', 0)] }
+        makeTrack(name, 'instrument', inst, color, {
+          instrument: inst,
+          regions: [
+            makeRegion({
+              start: 0,
+              duration: bar * prog.length,
+              name,
+              notes: mk(oct).flatMap(({ i, notes }) =>
+                oct
+                  ? [0, 1, 2, 3].map((b) => ({
+                      time: i * bar + b * (bar / 4),
+                      duration: bar / 4 - 0.02,
+                      midi: notes[0]! - 12,
+                      velocity: b ? 0.6 : 0.85,
+                    }))
+                  : notes.map((midi) => ({ time: i * bar, duration: bar - 0.05, midi, velocity: 0.6 })),
+              ),
+            }),
+          ],
+        })
+      return {
+        ...p,
+        name: prog.map((c) => chordName(c)).join(' '),
+        loop: { enabled: true, start: 0, end: bar * prog.length },
+        tracks: [
+          track(t('track.keys'), 'keys', 0, 3),
+          track(t('track.bass'), 'bass', 1, 1),
+          makeTrack(t('track.guitar'), 'audio', 'guitar', 0),
+        ],
+      }
     })
     void nav(`/studio/${id}`)
   }
@@ -49,10 +103,18 @@ export default function ChordsPage() {
     <Page title={t('chords.title')} lead={t('chords.lead')}>
       <div className="mb-5 flex flex-wrap items-end gap-3">
         <Field label={t('fretboard.root')}>
-          <Select value={root} onChange={(v) => set({ root: v })} options={NOTE_NAMES.map((n, i) => [i, n] as const)} />
+          <Select
+            value={root}
+            onChange={(v) => set({ root: v })}
+            options={NOTE_NAMES.map((n, i) => [i, n] as const)}
+          />
         </Field>
         <Field label={t('chords.type')}>
-          <Select value={def.id} onChange={(v) => set({ type: v })} options={CHORDS.map((c) => [c.id, `${c[lang]}${c.symbol ? ` (${c.symbol})` : ''}`] as const)} />
+          <Select
+            value={def.id}
+            onChange={(v) => set({ type: v })}
+            options={CHORDS.map((c) => [c.id, `${c[lang]}${c.symbol ? ` (${c.symbol})` : ''}`] as const)}
+          />
         </Field>
         <TuningPicker />
       </div>
@@ -67,7 +129,12 @@ export default function ChordsPage() {
         {voicings.length ? (
           <div className="flex flex-wrap gap-2">
             {voicings.map((v) => (
-              <ChordDiagram key={v.join()} voicing={v} name={chordName(chord, flats)} onPlay={() => playNotes(voicingNotes(v, tuning), { gap: 0.03 })} />
+              <ChordDiagram
+                key={v.join()}
+                voicing={v}
+                name={chordName(chord, flats)}
+                onPlay={() => playNotes(voicingNotes(v, tuning), { gap: 0.03 })}
+              />
             ))}
           </div>
         ) : (
@@ -83,7 +150,11 @@ export default function ChordsPage() {
             .filter((m) => scaleById(m.id).steps.length >= 5)
             .slice(0, 4)
             .map((m) => (
-              <Link key={`${m.root}${m.id}`} to={`/learn/scales?root=${m.root}&scale=${m.id}`} className="text-accent underline-offset-2 hover:underline">
+              <Link
+                key={`${m.root}${m.id}`}
+                to={`/learn/scales?root=${m.root}&scale=${m.id}`}
+                className="text-accent underline-offset-2 hover:underline"
+              >
                 <bdi>{pcName(m.root, flats)}</bdi> {scaleById(m.id)[lang]}
               </Link>
             ))}
@@ -93,7 +164,11 @@ export default function ChordsPage() {
       <Section title={t('chords.progression')} aside={t('chords.progressionHint')}>
         <div className="mb-3 flex flex-wrap gap-2">
           {PROGRESSIONS.map((p) => (
-            <Button key={p.id} size="sm" onClick={() => setProg(p.degrees.map((d) => diatonicChords(root, p.scale)[d]!))}>
+            <Button
+              key={p.id}
+              size="sm"
+              onClick={() => setProg(p.degrees.map((d) => diatonicChords(root, p.scale)[d]!))}
+            >
               {p[lang]}
             </Button>
           ))}
@@ -107,14 +182,25 @@ export default function ChordsPage() {
                     <span className="block font-semibold">{chordName(c, prefersFlats(keyRoot))}</span>
                     <span className="block text-xs text-muted">{romanNumeral(c, keyRoot)}</span>
                   </button>
-                  <IconButton label={t('common.remove')} onClick={() => setProg((p) => p.filter((_, j) => j !== i))}>
+                  <IconButton
+                    label={t('common.remove')}
+                    onClick={() => setProg((p) => p.filter((_, j) => j !== i))}
+                  >
                     <X />
                   </IconButton>
                 </li>
               ))}
             </ol>
             <div className="mt-3 flex flex-wrap gap-2">
-              <Button size="sm" onClick={() => playNotes(prog.flatMap((c) => voicingNotes(findVoicings(c, tuning)[0] ?? [], tuning).slice(-4)), { gap: 0.16, dur: 0.9 })}>
+              <Button
+                size="sm"
+                onClick={() =>
+                  playNotes(
+                    prog.flatMap((c) => voicingNotes(findVoicings(c, tuning)[0] ?? [], tuning).slice(-4)),
+                    { gap: 0.16, dur: 0.9 },
+                  )
+                }
+              >
                 <Volume2 className="size-4" />
                 {t('chords.play')}
               </Button>
@@ -141,7 +227,13 @@ export default function ChordsPage() {
           }}
         />
         <p className="mt-3 flex flex-wrap items-center gap-3 text-sm" aria-live="polite">
-          {picked.length < 2 ? t('chords.pickNotes') : found.length ? <strong className="ltr text-lg">{found.map((c) => chordName(c)).join(' / ')}</strong> : t('chords.unknown')}
+          {picked.length < 2 ? (
+            t('chords.pickNotes')
+          ) : found.length ? (
+            <strong className="ltr text-lg">{found.map((c) => chordName(c)).join(' / ')}</strong>
+          ) : (
+            t('chords.unknown')
+          )}
           {picked.length > 0 && (
             <Button size="sm" variant="ghost" onClick={() => setShape([])}>
               {t('common.clear')}

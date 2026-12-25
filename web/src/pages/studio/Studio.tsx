@@ -26,8 +26,24 @@ import { Timeline } from './Timeline'
 import { togglePlay, toggleRecord, TopBar, TransportButtons } from './Transport'
 import { useMedia } from './util'
 
-const PANELS: Exclude<BottomPanel, null>[] = ['mixer', 'effects', 'vocal', 'pitch', 'midi', 'cleanup', 'takes']
-const VIEW = { mixer: MixerPanel, effects: FxPanel, vocal: VocalPanel, pitch: PitchPanel, midi: MidiPanel, cleanup: CleanupPanel, takes: TakesPanel }
+const PANELS: Exclude<BottomPanel, null>[] = [
+  'mixer',
+  'effects',
+  'vocal',
+  'pitch',
+  'midi',
+  'cleanup',
+  'takes',
+]
+const VIEW = {
+  mixer: MixerPanel,
+  effects: FxPanel,
+  vocal: VocalPanel,
+  pitch: PitchPanel,
+  midi: MidiPanel,
+  cleanup: CleanupPanel,
+  takes: TakesPanel,
+}
 
 const KEYS: [string, MsgKey][] = [
   ['Space', 'shortcuts.play'],
@@ -75,7 +91,10 @@ export default function Studio() {
   if (state === 'missing' || state === 'error')
     return (
       <div className="mx-auto max-w-lg p-8">
-        <Empty title={t(state === 'missing' ? 'studio.missing' : 'studio.unreadable')} body={t(state === 'missing' ? 'studio.missingBody' : 'studio.unreadableBody')}>
+        <Empty
+          title={t(state === 'missing' ? 'studio.missing' : 'studio.unreadable')}
+          body={t(state === 'missing' ? 'studio.missingBody' : 'studio.unreadableBody')}
+        >
           <Link className="text-accent underline" to="/projects">
             {t('nav.projects')}
           </Link>
@@ -107,7 +126,10 @@ function useShortcuts() {
         else if (k === 'v') run(s.paste)
         else if (k === 'd') run(s.duplicate)
         else if (k === 's') run(() => void s.saveNow('manual'))
-        else if (k === 'a') run(() => s.set({ selected: new Set(s.project!.tracks.flatMap((x) => x.regions.map((r) => r.id))) }))
+        else if (k === 'a')
+          run(() =>
+            s.set({ selected: new Set(s.project!.tracks.flatMap((x) => x.regions.map((r) => r.id))) }),
+          )
         return
       }
       if (e.altKey) return
@@ -115,13 +137,27 @@ function useShortcuts() {
       if (e.code === 'Space' && !e.shiftKey) run(() => togglePlay(t))
       else if (k === 'r') run(() => void toggleRecord(t))
       else if (k === 'home') run(() => s.seek(0))
-      else if (k === 'l') run(() => s.update((p) => ({ ...p, loop: { ...p.loop, enabled: !p.loop.enabled } })))
+      else if (k === 'l')
+        run(() => s.update((p) => ({ ...p, loop: { ...p.loop, enabled: !p.loop.enabled } })))
       else if (k === 'c') run(() => s.update((p) => ({ ...p, metronome: !p.metronome })))
       else if (k === 's') run(s.split)
       else if (k === 'delete' || k === 'backspace') run(s.remove)
       else if (k === '+' || k === '=') run(() => s.set({ zoom: Math.min(800, s.zoom * 1.3) }))
       else if (k === '-') run(() => s.set({ zoom: Math.max(4, s.zoom / 1.3) }))
-      else if (k === 'm') run(() => s.update((p) => ({ ...p, markers: [...p.markers, { id: crypto.randomUUID(), time: playhead.time, name: t('marker.name', { n: p.markers.length + 1 }) }] })))
+      else if (k === 'm')
+        run(() =>
+          s.update((p) => ({
+            ...p,
+            markers: [
+              ...p.markers,
+              {
+                id: crypto.randomUUID(),
+                time: playhead.time,
+                name: t('marker.name', { n: p.markers.length + 1 }),
+              },
+            ],
+          })),
+        )
       else if (k === 'escape') s.set({ selected: new Set(), range: null })
     }
     window.addEventListener('keydown', on)
@@ -163,7 +199,9 @@ function Editor() {
     }
     host
       .start(p.sampleRate, s.outputId || undefined)
-      .then(() => (host.input ? undefined : host.openInput({ deviceId: s.inputId || undefined, mode: s.inputMode })))
+      .then(() =>
+        host.input ? undefined : host.openInput({ deviceId: s.inputId || undefined, mode: s.inputMode }),
+      )
       .then(() => host.setMonitor(armed))
       .catch((e: unknown) => {
         setMonitor(false)
@@ -196,7 +234,10 @@ function Editor() {
           }
           cur.insertAsset(a, at, tr.id)
         } catch (e) {
-          toast(`${f.name}: ${t(e instanceof ImportError ? `import.${e.code}` : 'import.unreadable')}`, 'error')
+          toast(
+            `${f.name}: ${t(e instanceof ImportError ? `import.${e.code}` : 'import.unreadable')}`,
+            'error',
+          )
         }
       }
     },
@@ -209,7 +250,8 @@ function Editor() {
       const start = axis === 'x' ? e.clientX : e.clientY
       const sign = axis === 'x' && document.documentElement.dir === 'rtl' ? -1 : 1
       el.setPointerCapture(e.pointerId)
-      const move = (m: PointerEvent) => set(Math.max(min, Math.min(max, from + sign * (start - (axis === 'x' ? m.clientX : m.clientY)))))
+      const move = (m: PointerEvent) =>
+        set(Math.max(min, Math.min(max, from + sign * (start - (axis === 'x' ? m.clientX : m.clientY)))))
       el.addEventListener('pointermove', move)
       el.addEventListener('pointerup', () => el.removeEventListener('pointermove', move), { once: true })
     },
@@ -234,7 +276,9 @@ function Editor() {
       <h1 className="sr-only">{t('studio.heading', { name: p.name })}</h1>
       <TopBar onExport={() => setDialog('export')} onHelp={() => setDialog('help')} />
       {st.locked && <Notice tone="warn">{t('studio.locked')}</Notice>}
-      {st.missing.length > 0 && <Notice tone="error">{t('studio.missingAudio', { n: st.missing.length })}</Notice>}
+      {st.missing.length > 0 && (
+        <Notice tone="error">{t('studio.missingAudio', { n: st.missing.length })}</Notice>
+      )}
       {st.save === 'error' && <Notice tone="error">{t('studio.saveFailed')}</Notice>}
       <div className="flex min-h-0 flex-1">
         <main className="flex min-w-0 flex-1 flex-col">
@@ -258,15 +302,38 @@ function Editor() {
             </Button>
             {st.range && (
               <>
-                <Button size="sm" variant="ghost" onClick={() => st.update((q) => E.cropToRange(q, st.range!))}>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => st.update((q) => E.cropToRange(q, st.range!))}
+                >
                   {t('edit.crop')}
                 </Button>
-                <Button size="sm" variant="ghost" onClick={() => st.update((q) => ({ ...q, loop: { enabled: true, start: st.range!.start, end: st.range!.end } }))}>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() =>
+                    st.update((q) => ({
+                      ...q,
+                      loop: { enabled: true, start: st.range!.start, end: st.range!.end },
+                    }))
+                  }
+                >
                   {t('region.loop')}
                 </Button>
               </>
             )}
-            <button type="button" aria-pressed={monitor} disabled={!armed} title={armed ? t('monitor.hint') : t('monitor.needArm')} onClick={() => setMonitor(!monitor)} className={cx('inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[13px] disabled:opacity-40', monitor ? 'bg-warn text-bg' : 'text-muted hover:text-text')}>
+            <button
+              type="button"
+              aria-pressed={monitor}
+              disabled={!armed}
+              title={armed ? t('monitor.hint') : t('monitor.needArm')}
+              onClick={() => setMonitor(!monitor)}
+              className={cx(
+                'inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[13px] disabled:opacity-40',
+                monitor ? 'bg-warn text-bg' : 'text-muted hover:text-text',
+              )}
+            >
               <AudioLines className="size-4" />
               {t('monitor.title')}
             </button>
@@ -284,7 +351,16 @@ function Editor() {
                   {t('inspector.title')}
                 </Button>
               )}
-              <input type="range" dir="ltr" className="slider w-24!" aria-label={t('studio.zoom')} min={0} max={100} value={(100 * Math.log(st.zoom / 4)) / Math.log(200)} onChange={(e) => st.set({ zoom: 4 * Math.pow(200, Number(e.target.value) / 100) })} />
+              <input
+                type="range"
+                dir="ltr"
+                className="slider w-24!"
+                aria-label={t('studio.zoom')}
+                min={0}
+                max={100}
+                value={(100 * Math.log(st.zoom / 4)) / Math.log(200)}
+                onChange={(e) => st.set({ zoom: 4 * Math.pow(200, Number(e.target.value) / 100) })}
+              />
             </span>
           </div>
           {p.tracks.length ? (
@@ -304,25 +380,60 @@ function Editor() {
         </main>
         {wide && (
           <>
-            {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a focusable separator is the ARIA window splitter */}
-            <div role="separator" tabIndex={0} aria-orientation="vertical" aria-label={t('studio.resizeSide')} aria-valuenow={Math.round(sideW)} className="w-1 cursor-col-resize touch-none bg-line hover:bg-accent focus-visible:bg-accent" {...drag(setSideW, sideW, 'x', 220, 460)} />
-            <aside className="shrink-0 overflow-y-auto bg-surface" style={{ width: sideW }} aria-label={t('inspector.title')}>
+            <div
+              role="separator"
+              tabIndex={0}
+              aria-orientation="vertical"
+              aria-label={t('studio.resizeSide')}
+              aria-valuenow={Math.round(sideW)}
+              className="w-1 cursor-col-resize touch-none bg-line hover:bg-accent focus-visible:bg-accent"
+              {...drag(setSideW, sideW, 'x', 220, 460)}
+            />
+            <aside
+              className="shrink-0 overflow-y-auto bg-surface"
+              style={{ width: sideW }}
+              aria-label={t('inspector.title')}
+            >
               <Inspector />
             </aside>
           </>
         )}
       </div>
-      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a focusable separator is the ARIA window splitter */}
-      {View && !small && <div role="separator" tabIndex={0} aria-orientation="horizontal" aria-label={t('studio.resizePanel')} aria-valuenow={Math.round(panelH)} className="h-1 cursor-row-resize touch-none bg-line hover:bg-accent focus-visible:bg-accent" {...drag(setPanelH, panelH, 'y', 160, 620)} />}
+      {View && !small && (
+        <div
+          role="separator"
+          tabIndex={0}
+          aria-orientation="horizontal"
+          aria-label={t('studio.resizePanel')}
+          aria-valuenow={Math.round(panelH)}
+          className="h-1 cursor-row-resize touch-none bg-line hover:bg-accent focus-visible:bg-accent"
+          {...drag(setPanelH, panelH, 'y', 160, 620)}
+        />
+      )}
       {View && (
-        <section aria-label={t(`panel.${st.panel!}`)} className="min-h-0 shrink-0 overflow-hidden border-line bg-surface max-md:border-t" style={{ height: small ? '52dvh' : `min(${panelH}px, 62dvh)` }}>
+        <section
+          aria-label={t(`panel.${st.panel!}`)}
+          className="min-h-0 shrink-0 overflow-hidden border-line bg-surface max-md:border-t"
+          style={{ height: small ? '52dvh' : `min(${panelH}px, 62dvh)` }}
+        >
           <View />
         </section>
       )}
       <div className="flex items-center border-t border-line bg-surface">
         <div className="flex min-w-0 flex-1 overflow-x-auto" role="group" aria-label={t('panel.title')}>
           {PANELS.map((k) => (
-            <button key={k} type="button" aria-pressed={st.panel === k} onClick={() => st.set({ panel: st.panel === k ? null : k })} className={cx('h-9 px-3.5 text-[13px] whitespace-nowrap', st.panel === k ? 'bg-raised font-medium shadow-[inset_0_2px_0_var(--accent)]' : 'text-muted hover:text-text')}>
+            <button
+              key={k}
+              type="button"
+              aria-pressed={st.panel === k}
+              onClick={() => st.set({ panel: st.panel === k ? null : k })}
+              className={cx(
+                'h-9 px-3.5 text-[13px] whitespace-nowrap',
+                st.panel === k
+                  ? 'bg-raised font-medium shadow-[inset_0_2px_0_var(--accent)]'
+                  : 'text-muted hover:text-text',
+              )}
+            >
               {t(`panel.${k}`)}
             </button>
           ))}
@@ -337,7 +448,10 @@ function Editor() {
         </div>
       )}
       {st.jobs.length > 0 && (
-        <div className="fixed end-4 bottom-14 z-40 w-72 rounded-lg border border-line bg-raised p-3 shadow-lg" role="status">
+        <div
+          className="fixed end-4 bottom-14 z-40 w-72 rounded-lg border border-line bg-raised p-3 shadow-lg"
+          role="status"
+        >
           {st.jobs.map((j) => (
             <div key={j.id} className="flex items-center gap-2 py-1">
               <div className="min-w-0 flex-1">
@@ -374,7 +488,9 @@ function Editor() {
           {KEYS.map(([k, m]) => (
             <div key={k} className="contents">
               <dt className="ltr">
-                <kbd className="rounded-sm border border-line bg-raised px-1.5 py-0.5 font-sans text-xs">{k}</kbd>
+                <kbd className="rounded-sm border border-line bg-raised px-1.5 py-0.5 font-sans text-xs">
+                  {k}
+                </kbd>
               </dt>
               <dd>{t(m)}</dd>
             </div>
@@ -400,10 +516,27 @@ function Load() {
       set({ load: m.load, latency: (l.base + l.output) * 1000 })
     })
   }, [])
-  return v ? <>{t('studio.load', { n: num(v.load * 100, 0), l: num(v.latency, 0) })}</> : <Keyboard className="size-4" aria-hidden />
+  return v ? (
+    <>{t('studio.load', { n: num(v.load * 100, 0), l: num(v.latency, 0) })}</>
+  ) : (
+    <Keyboard className="size-4" aria-hidden />
+  )
 }
 
-const KINDS: { kind: TrackKind; role: TrackRole; name: 'track.guitar' | 'track.vocal' | 'track.reference' | 'track.drums' | 'track.bass' | 'track.keys' | 'track.other' | 'track.reverb'; hint: MsgKey }[] = [
+const KINDS: {
+  kind: TrackKind
+  role: TrackRole
+  name:
+    | 'track.guitar'
+    | 'track.vocal'
+    | 'track.reference'
+    | 'track.drums'
+    | 'track.bass'
+    | 'track.keys'
+    | 'track.other'
+    | 'track.reverb'
+  hint: MsgKey
+}[] = [
   { kind: 'audio', role: 'guitar', name: 'track.guitar', hint: 'track.hint.audio' },
   { kind: 'audio', role: 'vocal', name: 'track.vocal', hint: 'track.hint.audio' },
   { kind: 'audio', role: 'reference', name: 'track.reference', hint: 'track.hint.audio' },

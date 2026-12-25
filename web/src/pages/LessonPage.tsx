@@ -33,7 +33,15 @@ export default function LessonPage() {
   const fb = l.fretboard
   const steps = fb ? (fb.scale ? scaleById(fb.scale).steps : chordById(fb.chord!).steps) : []
   return (
-    <Page title={txt.title} lead={txt.goal} actions={<Link to="/learn" className="text-sm text-accent">{PATHS.find((p) => p.id === l.path)![lang][0]}</Link>}>
+    <Page
+      title={txt.title}
+      lead={txt.goal}
+      actions={
+        <Link to="/learn" className="text-sm text-accent">
+          {PATHS.find((p) => p.id === l.path)![lang][0]}
+        </Link>
+      }
+    >
       <div className="grid gap-10 lg:grid-cols-[1.5fr_1fr]">
         <div className="max-w-[65ch]">
           {txt.body.map((b, i) => (
@@ -61,7 +69,10 @@ export default function LessonPage() {
                   const tempo = nextTempo(x, sessions).bpm
                   return (
                     <li key={e}>
-                      <Link to={`/practice/${e}?bpm=${tempo}`} className="panel flex items-center gap-3 p-3 hover:border-muted">
+                      <Link
+                        to={`/practice/${e}?bpm=${tempo}`}
+                        className="panel flex items-center gap-3 p-3 hover:border-muted"
+                      >
                         <Play className="size-4 text-accent" />
                         <span className="flex-1">{x[lang]}</span>
                         <span className="ltr num text-[13px] text-muted">{tempo} BPM</span>
@@ -90,7 +101,14 @@ export default function LessonPage() {
       </div>
       {fb && (
         <div className="mt-8">
-          <Fretboard tuning={tuning} frets={12} marks={marksFor(fb.root, steps, tuning, 12, 'notes', scaleFlats(fb.root, steps))} label={txt.title} onPick={(a, b) => playNotes([tuning[a]! + b])} caption={t('lesson.neck')} />
+          <Fretboard
+            tuning={tuning}
+            frets={12}
+            marks={marksFor(fb.root, steps, tuning, 12, 'notes', scaleFlats(fb.root, steps))}
+            label={txt.title}
+            onPick={(a, b) => playNotes([tuning[a]! + b])}
+            caption={t('lesson.neck')}
+          />
         </div>
       )}
     </Page>

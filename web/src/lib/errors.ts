@@ -13,7 +13,12 @@ export function logError(e: unknown, extra?: string): void {
   console.error(err)
   try {
     const list = readErrors()
-    list.unshift({ at: Date.now(), message: err.message, stack: (err.stack ?? '') + (extra ?? ''), where: location.pathname })
+    list.unshift({
+      at: Date.now(),
+      message: err.message,
+      stack: (err.stack ?? '') + (extra ?? ''),
+      where: location.pathname,
+    })
     localStorage.setItem(KEY, JSON.stringify(list.slice(0, MAX)))
   } catch {
     // storage full or blocked: the console still has it

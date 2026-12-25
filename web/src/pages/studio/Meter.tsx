@@ -6,7 +6,15 @@ import { useT } from '@/i18n'
 const pos = (v: number) => Math.max(0, Math.min(1, 1 + (20 * Math.log10(v + 1e-6)) / 60))
 
 /** Peak meter with hold; writes to the DOM directly because it updates 30 times a second. */
-export function Meter({ pick, vertical, className = '' }: { pick: (m: Meters) => readonly [number, number] | undefined; vertical?: boolean; className?: string }) {
+export function Meter({
+  pick,
+  vertical,
+  className = '',
+}: {
+  pick: (m: Meters) => readonly [number, number] | undefined
+  vertical?: boolean
+  className?: string
+}) {
   const t = useT()
   const ref = useRef<HTMLDivElement>(null)
   const get = useRef(pick)
@@ -37,11 +45,23 @@ export function Meter({ pick, vertical, className = '' }: { pick: (m: Meters) =>
     })
   }, [vertical])
   return (
-    <div ref={ref} dir="ltr" role="img" aria-label={t('mixer.level')} className={`flex gap-px ${vertical ? 'h-full w-3' : 'h-2 w-full flex-col'} ${className}`}>
+    <div
+      ref={ref}
+      dir="ltr"
+      role="img"
+      aria-label={t('mixer.level')}
+      className={`flex gap-px ${vertical ? 'h-full w-3' : 'h-2 w-full flex-col'} ${className}`}
+    >
       {[0, 1].map((i) => (
         <span key={i} className="relative flex-1 overflow-hidden rounded-[1px] bg-bg">
-          <span className={`absolute inset-0 ${vertical ? 'origin-bottom' : 'origin-left'}`} style={{ transform: vertical ? 'scaleY(0)' : 'scaleX(0)' }} />
-          <span className={`absolute bg-text ${vertical ? 'inset-x-0 h-px' : 'inset-y-0 w-px'}`} style={{ [vertical ? 'bottom' : 'left']: 0 }} />
+          <span
+            className={`absolute inset-0 ${vertical ? 'origin-bottom' : 'origin-left'}`}
+            style={{ transform: vertical ? 'scaleY(0)' : 'scaleX(0)' }}
+          />
+          <span
+            className={`absolute bg-text ${vertical ? 'inset-x-0 h-px' : 'inset-y-0 w-px'}`}
+            style={{ [vertical ? 'bottom' : 'left']: 0 }}
+          />
         </span>
       ))}
     </div>

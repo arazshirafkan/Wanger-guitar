@@ -21,7 +21,12 @@ export const trackNames = (t: T) => ({
 })
 
 /** Create and store a project from a template. `idea` gives a one-track sketch ready to record. */
-export async function createProject(template: TemplateId, t: T, idea = false, adjust?: (p: Project) => Project): Promise<string> {
+export async function createProject(
+  template: TemplateId,
+  t: T,
+  idea = false,
+  adjust?: (p: Project) => Project,
+): Promise<string> {
   const { sampleRate } = useSettings.getState()
   const name = idea ? t('project.ideaName') : `${t(`template.${template}`)}`
   let p = makeProject(name, idea ? 'practice' : template, trackNames(t), sampleRate)
@@ -32,7 +37,14 @@ export async function createProject(template: TemplateId, t: T, idea = false, ad
 }
 
 /** Turn stored audio into a project: used by practice takes, songs and stems. */
-export function projectFromAsset(a: AssetMeta, template: TemplateId, t: T, name: string, role: 'guitar' | 'reference', bpm?: number | null): Promise<string> {
+export function projectFromAsset(
+  a: AssetMeta,
+  template: TemplateId,
+  t: T,
+  name: string,
+  role: 'guitar' | 'reference',
+  bpm?: number | null,
+): Promise<string> {
   return createProject(template, t, false, (p) => {
     const i = p.tracks.findIndex((k) => k.role === role)
     const at = i < 0 ? 0 : i
@@ -41,7 +53,16 @@ export function projectFromAsset(a: AssetMeta, template: TemplateId, t: T, name:
       name,
       bpm: bpm ? Math.round(bpm * 100) / 100 : p.bpm,
       metronome: false,
-      tracks: p.tracks.map((k, j) => (j === at ? { ...k, regions: [makeRegion({ start: 0, duration: a.length / a.sampleRate, assetId: a.id, name: a.name })] } : k)),
+      tracks: p.tracks.map((k, j) =>
+        j === at
+          ? {
+              ...k,
+              regions: [
+                makeRegion({ start: 0, duration: a.length / a.sampleRate, assetId: a.id, name: a.name }),
+              ],
+            }
+          : k,
+      ),
     }
   })
 }

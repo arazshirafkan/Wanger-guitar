@@ -18,7 +18,9 @@ export default function Learn() {
   const t = useT()
   const { lang, num } = useFormat()
   const s = useSettings()
-  const paths = [...PATHS].sort((a, b) => Number(b.instruments.includes(s.instrument)) - Number(a.instruments.includes(s.instrument)))
+  const paths = [...PATHS].sort(
+    (a, b) => Number(b.instruments.includes(s.instrument)) - Number(a.instruments.includes(s.instrument)),
+  )
   return (
     <Page title={t('learn.title')} lead={t('learn.lead')}>
       <Section title={t('learn.tools')}>
@@ -49,13 +51,25 @@ export default function Learn() {
                   <h3 className="text-lg">{p[lang][0]}</h3>
                   <p className="mt-1 mb-3 text-sm text-muted">{p[lang][1]}</p>
                   <NeckProgress total={ls.length} done={done} label={p[lang][0]} />
-                  <p className="mt-1.5 text-[13px] text-muted">{n === ls.length ? t('learn.milestone') : t('learn.lessonsDone', { a: n, b: ls.length })}</p>
+                  <p className="mt-1.5 text-[13px] text-muted">
+                    {n === ls.length ? t('learn.milestone') : t('learn.lessonsDone', { a: n, b: ls.length })}
+                  </p>
                 </div>
                 <ol className="divide-y divide-line">
                   {ls.map((l, i) => (
                     <li key={l.id}>
-                      <Link to={`/learn/lesson/${l.id}`} className="flex items-center gap-3 py-2.5 hover:text-accent">
-                        <span className={cx('num flex size-6 shrink-0 items-center justify-center rounded-full border text-xs', done[i] ? 'border-accent bg-accent text-accent-ink' : 'border-line text-muted')}>{done[i] ? <Check className="size-3.5" /> : num(i + 1)}</span>
+                      <Link
+                        to={`/learn/lesson/${l.id}`}
+                        className="flex items-center gap-3 py-2.5 hover:text-accent"
+                      >
+                        <span
+                          className={cx(
+                            'num flex size-6 shrink-0 items-center justify-center rounded-full border text-xs',
+                            done[i] ? 'border-accent bg-accent text-accent-ink' : 'border-line text-muted',
+                          )}
+                        >
+                          {done[i] ? <Check className="size-3.5" /> : num(i + 1)}
+                        </span>
                         <span className="flex-1">
                           {l[lang].title}
                           <span className="block text-[13px] text-muted">{l[lang].goal}</span>
@@ -65,9 +79,14 @@ export default function Learn() {
                     </li>
                   ))}
                   <li>
-                    <Link to={`/learn/quiz/${p.quiz}`} className="flex items-center justify-between py-2.5 text-sm text-accent">
+                    <Link
+                      to={`/learn/quiz/${p.quiz}`}
+                      className="flex items-center justify-between py-2.5 text-sm text-accent"
+                    >
                       {t('learn.assessment')}
-                      <span className="text-muted">{best !== undefined ? t('learn.best', { n: best }) : t('learn.notTaken')}</span>
+                      <span className="text-muted">
+                        {best !== undefined ? t('learn.best', { n: best }) : t('learn.notTaken')}
+                      </span>
                     </Link>
                   </li>
                 </ol>

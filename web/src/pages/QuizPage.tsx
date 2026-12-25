@@ -36,7 +36,10 @@ function Quiz({ kind }: { kind: QuizKind }) {
   const finished = results.length >= ROUNDS && chosen === null
   const score = results.filter(Boolean).length * (100 / ROUNDS)
 
-  const sound = useCallback((x: Question) => x.play && playNotes(x.play.midis, { gap: x.play.together ? 0 : 0.6, inst: 'keys' }), [])
+  const sound = useCallback(
+    (x: Question) => x.play && playNotes(x.play.midis, { gap: x.play.together ? 0 : 0.6, inst: 'keys' }),
+    [],
+  )
   const option = (o: string) => {
     if (o.startsWith('int:')) return t(`interval.${o.slice(4)}` as MsgKey)
     if (o.startsWith('chord:')) return chordById(o.slice(6))[f.lang]
@@ -47,7 +50,9 @@ function Quiz({ kind }: { kind: QuizKind }) {
   const next = () => {
     setChosen(null)
     if (results.length >= ROUNDS) {
-      void addEvidence([{ skill: SKILL[kind], score, weight: 0.8, source: `quiz:${kind}`, provenance: 'quiz' }])
+      void addEvidence([
+        { skill: SKILL[kind], score, weight: 0.8, source: `quiz:${kind}`, provenance: 'quiz' },
+      ])
       s.set({ quizBest: { ...s.quizBest, [kind]: Math.max(score, s.quizBest[kind] ?? 0) } })
       return
     }
@@ -71,7 +76,10 @@ function Quiz({ kind }: { kind: QuizKind }) {
 
   if (finished)
     return (
-      <Page title={t('quiz.result', { n: score })} lead={score >= 80 ? t('quiz.good') : score >= 50 ? t('quiz.ok') : t('quiz.low')}>
+      <Page
+        title={t('quiz.result', { n: score })}
+        lead={score >= 80 ? t('quiz.good') : score >= 50 ? t('quiz.ok') : t('quiz.low')}
+      >
         <NeckProgress total={ROUNDS} done={results} label={t(`quiz.${kind}`)} />
         <p className="my-4 text-sm text-muted">{t('quiz.saved')}</p>
         <div className="flex gap-2">
@@ -92,7 +100,11 @@ function Quiz({ kind }: { kind: QuizKind }) {
     )
   return (
     <Page title={t(`quiz.${kind}`)} lead={t(`quiz.${kind}Lead`)}>
-      <NeckProgress total={ROUNDS} done={Array.from({ length: ROUNDS }, (_, i) => results[i] ?? false)} label={t(`quiz.${kind}`)} />
+      <NeckProgress
+        total={ROUNDS}
+        done={Array.from({ length: ROUNDS }, (_, i) => results[i] ?? false)}
+        label={t(`quiz.${kind}`)}
+      />
       {!started ? (
         <Button
           className="mt-6"
@@ -118,7 +130,12 @@ function Quiz({ kind }: { kind: QuizKind }) {
           )}
           {q.position && (
             <div className="mb-4">
-              <Fretboard tuning={TUNING} frets={12} label={t(`quiz.${kind}`)} marks={[{ ...q.position, label: chosen === null ? '?' : q.options[q.answer], tone: 'root' }]} />
+              <Fretboard
+                tuning={TUNING}
+                frets={12}
+                label={t(`quiz.${kind}`)}
+                marks={[{ ...q.position, label: chosen === null ? '?' : q.options[q.answer], tone: 'root' }]}
+              />
             </div>
           )}
           <div className="grid gap-2 sm:grid-cols-2">
@@ -128,7 +145,16 @@ function Quiz({ kind }: { kind: QuizKind }) {
                 type="button"
                 onClick={() => answer(i)}
                 aria-disabled={chosen !== null}
-                className={cx('flex min-h-12 items-center gap-3 rounded-md border px-4 text-start', chosen === null ? 'border-line bg-surface hover:border-muted' : i === q.answer ? 'border-accent bg-accent/15' : i === chosen ? 'border-rec bg-rec/10' : 'border-line opacity-60')}
+                className={cx(
+                  'flex min-h-12 items-center gap-3 rounded-md border px-4 text-start',
+                  chosen === null
+                    ? 'border-line bg-surface hover:border-muted'
+                    : i === q.answer
+                      ? 'border-accent bg-accent/15'
+                      : i === chosen
+                        ? 'border-rec bg-rec/10'
+                        : 'border-line opacity-60',
+                )}
               >
                 <span className="num text-xs text-muted">{f.num(i + 1)}</span>
                 <bdi>{option(o)}</bdi>
@@ -137,7 +163,9 @@ function Quiz({ kind }: { kind: QuizKind }) {
           </div>
           {chosen !== null && (
             <div className="mt-4 flex items-center gap-4" role="status">
-              <span className={chosen === q.answer ? 'text-accent' : 'text-rec'}>{chosen === q.answer ? t('quiz.right') : t('quiz.wrong', { a: option(q.options[q.answer]!) })}</span>
+              <span className={chosen === q.answer ? 'text-accent' : 'text-rec'}>
+                {chosen === q.answer ? t('quiz.right') : t('quiz.wrong', { a: option(q.options[q.answer]!) })}
+              </span>
               {/* eslint-disable-next-line jsx-a11y/no-autofocus -- moves keyboard users on after answering */}
               <Button variant="primary" onClick={next} autoFocus>
                 {results.length >= ROUNDS ? t('quiz.finish') : t('quiz.next')}

@@ -4,11 +4,25 @@ import { file, ready } from './util'
 
 interface Probe {
   format: { duration: string }
-  streams: { codec_type: string; codec_name: string; sample_rate?: string; width?: number; height?: number; bits_per_raw_sample?: string }[]
+  streams: {
+    codec_type: string
+    codec_name: string
+    sample_rate?: string
+    width?: number
+    height?: number
+    bits_per_raw_sample?: string
+  }[]
 }
-const probe = (path: string) => JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-of', 'json', '-show_format', '-show_streams', path]).toString()) as Probe
+const probe = (path: string) =>
+  JSON.parse(
+    execFileSync('ffprobe', ['-v', 'error', '-of', 'json', '-show_format', '-show_streams', path]).toString(),
+  ) as Probe
 const loudness = (path: string) => {
-  const out = execFileSync('sh', ['-c', 'ffmpeg -hide_banner -nostats -i "$0" -map 0:a -af ebur128=peak=true -f null - 2>&1', path]).toString()
+  const out = execFileSync('sh', [
+    '-c',
+    'ffmpeg -hide_banner -nostats -i "$0" -map 0:a -af ebur128=peak=true -f null - 2>&1',
+    path,
+  ]).toString()
   const all = [...out.matchAll(/I:\s+(-?[\d.]+) LUFS/g)]
   return Number(all[all.length - 1]![1])
 }
@@ -23,7 +37,14 @@ test('audio formats are valid files at the requested loudness', async ({ page })
   await page.getByRole('button', { name: 'Export' }).click()
   const box = page.getByRole('dialog')
   await box.getByRole('switch', { name: 'Match loudness' }).click()
-  for (const [format, codec] of [['wav24', 'pcm_s24le'], ['wav16', 'pcm_s16le'], ['flac', 'flac'], ['mp3', 'mp3'], ['m4a', 'aac'], ['opus', 'opus']] as const) {
+  for (const [format, codec] of [
+    ['wav24', 'pcm_s24le'],
+    ['wav16', 'pcm_s16le'],
+    ['flac', 'flac'],
+    ['mp3', 'mp3'],
+    ['m4a', 'aac'],
+    ['opus', 'opus'],
+  ] as const) {
     await box.getByLabel('Format').selectOption(format)
     const dl = page.waitForEvent('download')
     await box.getByRole('button', { name: 'Export', exact: true }).click()

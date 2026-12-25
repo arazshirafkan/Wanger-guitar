@@ -21,18 +21,41 @@ export function Onboarding() {
       >
         <div>
           <p className="mb-1.5 text-[13px] text-muted">{t('settings.language')}</p>
-          <Segmented label={t('settings.language')} value={s.lang} onChange={(lang) => s.set({ lang })} options={LANGS.map((l) => [l.id, l.name] as const)} />
+          <Segmented
+            label={t('settings.language')}
+            value={s.lang}
+            onChange={(lang) => s.set({ lang })}
+            options={LANGS.map((l) => [l.id, l.name] as const)}
+          />
         </div>
         <Field label={t('onboard.name')}>
-          <input className="field max-w-xs" value={name} maxLength={40} autoComplete="given-name" onChange={(e) => setName(e.target.value)} />
+          <input
+            className="field max-w-xs"
+            value={name}
+            maxLength={40}
+            autoComplete="given-name"
+            onChange={(e) => setName(e.target.value)}
+          />
         </Field>
         <div>
           <p className="mb-1.5 text-[13px] text-muted">{t('profile.instrument')}</p>
-          <Segmented<Instrument> label={t('profile.instrument')} value={s.instrument} onChange={(instrument) => s.set({ instrument })} options={(['electric', 'acoustic', 'classical', 'bass'] as const).map((i) => [i, t(`instrument.${i}`)] as const)} />
+          <Segmented<Instrument>
+            label={t('profile.instrument')}
+            value={s.instrument}
+            onChange={(instrument) => s.set({ instrument })}
+            options={(['electric', 'acoustic', 'classical', 'bass'] as const).map(
+              (i) => [i, t(`instrument.${i}`)] as const,
+            )}
+          />
         </div>
         <div>
           <p className="mb-1.5 text-[13px] text-muted">{t('profile.level')}</p>
-          <Segmented<Level> label={t('profile.level')} value={s.level} onChange={(level) => s.set({ level })} options={([1, 2, 3, 4] as const).map((l) => [l, t(`level.${l}`)] as const)} />
+          <Segmented<Level>
+            label={t('profile.level')}
+            value={s.level}
+            onChange={(level) => s.set({ level })}
+            options={([1, 2, 3, 4] as const).map((l) => [l, t(`level.${l}`)] as const)}
+          />
         </div>
         <p className="text-[13px] text-muted">{t('onboard.privacy')}</p>
         <Button type="submit" variant="primary" className="self-start">

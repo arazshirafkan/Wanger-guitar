@@ -66,7 +66,10 @@ export interface RemoteJob {
 
 const BASE = `${import.meta.env.VITE_API_URL ?? ''}/api`
 
-export async function api<T>(path: string, o: { method?: string; json?: unknown; body?: BodyInit; signal?: AbortSignal; raw?: boolean } = {}): Promise<T> {
+export async function api<T>(
+  path: string,
+  o: { method?: string; json?: unknown; body?: BodyInit; signal?: AbortSignal; raw?: boolean } = {},
+): Promise<T> {
   let r: Response
   try {
     r = await fetch(BASE + path, {
@@ -84,7 +87,10 @@ export async function api<T>(path: string, o: { method?: string; json?: unknown;
   if (!r.ok) {
     const j = (await r.json().catch(() => null)) as { detail?: unknown } | null
     if (r.status === 401) useServer.setState({ me: null })
-    throw new ApiError(r.status, typeof j?.detail === 'string' ? j.detail : r.status === 422 ? 'invalid' : 'server')
+    throw new ApiError(
+      r.status,
+      typeof j?.detail === 'string' ? j.detail : r.status === 422 ? 'invalid' : 'server',
+    )
   }
   if (o.raw) return (await r.arrayBuffer()) as T
   return (r.status === 204 ? undefined : await r.json()) as T
@@ -143,19 +149,32 @@ export async function uploadAsset(id: string, signal?: AbortSignal): Promise<voi
   const m = await (await db()).get('assets', id)
   if (!m) return
   const wav = encodeWav(await loadPcm(id), m.sampleRate, 32)
-  await api(`/assets/${id}?name=${encodeURIComponent(m.name)}`, { method: 'PUT', body: new Blob([wav], { type: 'audio/wav' }), signal })
+  await api(`/assets/${id}?name=${encodeURIComponent(m.name)}`, {
+    method: 'PUT',
+    body: new Blob([wav], { type: 'audio/wav' }),
+    signal,
+  })
 }
 
 /** Upload audio first, then the document, so the server never holds a project whose recordings are missing. */
-export async function pushProject(p: Project, onProgress: (v: number) => void, force = false): Promise<number> {
+export async function pushProject(
+  p: Project,
+  onProgress: (v: number) => void,
+  force = false,
+): Promise<number> {
   const ids = [...projectAssetIds(p)]
   for (const [i, a] of ids.entries()) {
     await uploadAsset(a)
     onProgress((i + 1) / (ids.length + 1))
   }
   const base = await revisions.get(p.id)
-  const current = force ? ((await api<{ revision: number }>(`/projects/${p.id}`).catch(() => null))?.revision ?? 0) : base
-  const r = await api<{ revision: number }>(`/projects/${p.id}`, { method: 'PUT', json: { name: p.name, baseRevision: current, document: p } })
+  const current = force
+    ? ((await api<{ revision: number }>(`/projects/${p.id}`).catch(() => null))?.revision ?? 0)
+    : base
+  const r = await api<{ revision: number }>(`/projects/${p.id}`, {
+    method: 'PUT',
+    json: { name: p.name, baseRevision: current, document: p },
+  })
   await revisions.set(p.id, r.revision)
   onProgress(1)
   return r.revision
@@ -170,7 +189,12 @@ export async function pullProject(id: string, onProgress: (v: number) => void): 
     if (!(await d.get('assets', a))) {
       const buf = await api<ArrayBuffer>(`/assets/${a}`, { raw: true })
       const w = decodeWav(buf)
-      await saveAsset(w.channels, { id: a, name: p.tracks.flatMap((t) => t.regions).find((x) => x.assetId === a)?.name ?? 'audio', sampleRate: w.sampleRate, kind: 'import' })
+      await saveAsset(w.channels, {
+        id: a,
+        name: p.tracks.flatMap((t) => t.regions).find((x) => x.assetId === a)?.name ?? 'audio',
+        sampleRate: w.sampleRate,
+        kind: 'import',
+      })
     }
     onProgress((i + 1) / (ids.length + 1))
   }
@@ -191,10 +215,22 @@ interface SyncBody {
 /** Two-way merge by id. Rows are immutable apart from goals, so nothing is overwritten. */
 export async function syncPractice(): Promise<number> {
   const d = await db()
-  const [sessions, evidence, goals, presets] = await Promise.all([d.getAll('sessions'), d.getAll('evidence'), d.getAll('goals'), d.getAll('presets')])
-  const r = await api<SyncBody>('/practice/sync', { method: 'POST', json: { sessions, evidence, goals, presets } })
+  const [sessions, evidence, goals, presets] = await Promise.all([
+    d.getAll('sessions'),
+    d.getAll('evidence'),
+    d.getAll('goals'),
+    d.getAll('presets'),
+  ])
+  const r = await api<SyncBody>('/practice/sync', {
+    method: 'POST',
+    json: { sessions, evidence, goals, presets },
+  })
   let n = 0
-  const have = { sessions: new Set(sessions.map((x) => x.id)), evidence: new Set(evidence.map((x) => x.id)), presets: new Set(presets.map((x) => x.id)) }
+  const have = {
+    sessions: new Set(sessions.map((x) => x.id)),
+    evidence: new Set(evidence.map((x) => x.id)),
+    presets: new Set(presets.map((x) => x.id)),
+  }
   for (const x of r.sessions)
     if (!have.sessions.has(x.id)) {
       await d.put('sessions', x)
@@ -216,7 +252,11 @@ export async function syncPractice(): Promise<number> {
 
 // ---- jobs ----
 
-export async function runRemoteJob(start: { kind: 'stems' | 'transcode'; assetId: string }, onProgress: (v: number) => void, signal?: AbortSignal): Promise<Record<string, ArrayBuffer>> {
+export async function runRemoteJob(
+  start: { kind: 'stems' | 'transcode'; assetId: string },
+  onProgress: (v: number) => void,
+  signal?: AbortSignal,
+): Promise<Record<string, ArrayBuffer>> {
   let j = await api<RemoteJob>('/jobs', { method: 'POST', json: start, signal })
   try {
     while (j.status === 'queued' || j.status === 'running') {
@@ -231,6 +271,7 @@ export async function runRemoteJob(start: { kind: 'stems' | 'transcode'; assetId
   }
   if (j.status !== 'done') throw new ApiError(500, j.error ?? 'job')
   const out: Record<string, ArrayBuffer> = {}
-  for (const n of j.results) out[n] = await api<ArrayBuffer>(`/jobs/${j.id}/results/${n}`, { raw: true, signal })
+  for (const n of j.results)
+    out[n] = await api<ArrayBuffer>(`/jobs/${j.id}/results/${n}`, { raw: true, signal })
   return out
 }

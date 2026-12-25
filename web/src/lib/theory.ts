@@ -21,7 +21,12 @@ export const prefersFlats = (root: number, minor = false): boolean =>
 
 /** Spelling for a scale on the neck. The blues scale names its passing tone b5, so it reads flat in the common guitar keys. */
 export const scaleFlats = (root: number, steps: readonly number[]): boolean =>
-  prefersFlats(root, steps.includes(3)) || (steps.includes(3) && steps.includes(5) && steps.includes(6) && steps.includes(7) && ![4, 11].includes(mod12(root)))
+  prefersFlats(root, steps.includes(3)) ||
+  (steps.includes(3) &&
+    steps.includes(5) &&
+    steps.includes(6) &&
+    steps.includes(7) &&
+    ![4, 11].includes(mod12(root)))
 
 export const INTERVALS = ['1', 'b2', '2', 'b3', '3', '4', 'b5', '5', 'b6', '6', 'b7', '7'] as const
 export const INTERVAL_IDS = [

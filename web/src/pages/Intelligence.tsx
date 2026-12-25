@@ -48,14 +48,23 @@ export default function Intelligence() {
                     <span className="num text-lg font-semibold">{f.num(Math.round(w.score!))}</span>
                   </div>
                   <p className="mb-1.5 text-[13px] text-muted">{t(`weak.${w.skill}`)}</p>
-                  <Link className="text-sm text-accent" to={w.skill === 'theory' || w.skill === 'fretboard' ? `/learn/quiz/${w.skill}` : `/practice?skill=${w.skill}`}>
+                  <Link
+                    className="text-sm text-accent"
+                    to={
+                      w.skill === 'theory' || w.skill === 'fretboard'
+                        ? `/learn/quiz/${w.skill}`
+                        : `/practice?skill=${w.skill}`
+                    }
+                  >
                     {t('intel.workOnIt')}
                   </Link>
                 </li>
               ))}
             </ol>
           ) : (
-            <p className="text-sm text-muted">{known.length ? t('intel.noWeakness') : t('intel.noWeaknessYet')}</p>
+            <p className="text-sm text-muted">
+              {known.length ? t('intel.noWeakness') : t('intel.noWeaknessYet')}
+            </p>
           )}
           <Button size="sm" className="mt-4" onClick={() => ask(t('intel.askQuestion'))}>
             {t('intel.ask')}
@@ -73,12 +82,18 @@ export default function Intelligence() {
                 .slice(0, 20)
                 .map((x) => (
                   <li key={x.id}>
-                    <button type="button" onClick={() => setQ({ session: x.id })} className="flex w-full items-center justify-between gap-3 py-2.5 text-start text-sm hover:text-accent">
+                    <button
+                      type="button"
+                      onClick={() => setQ({ session: x.id })}
+                      className="flex w-full items-center justify-between gap-3 py-2.5 text-start text-sm hover:text-accent"
+                    >
                       <span>
                         {exerciseById(x.exerciseId)?.[f.lang] ?? x.title}
                         <span className="block text-[13px] text-muted">{f.date(x.at)}</span>
                       </span>
-                      <span className="num text-lg font-semibold">{x.overall === null ? '–' : f.num(x.overall)}</span>
+                      <span className="num text-lg font-semibold">
+                        {x.overall === null ? '–' : f.num(x.overall)}
+                      </span>
                     </button>
                   </li>
                 ))}
@@ -104,20 +119,41 @@ export default function Intelligence() {
 }
 
 /** Bars rather than a radar: lengths can be compared, and faint bars show thin evidence. */
-function DnaChart({ profile, selected, onSelect }: { profile: SkillState[]; selected: SkillId | null; onSelect: (s: SkillId) => void }) {
+function DnaChart({
+  profile,
+  selected,
+  onSelect,
+}: {
+  profile: SkillState[]
+  selected: SkillId | null
+  onSelect: (s: SkillId) => void
+}) {
   const t = useT()
   const f = useFormat()
   return (
     <ul className="flex flex-col gap-1">
       {profile.map((p) => (
         <li key={p.skill}>
-          <button type="button" aria-expanded={selected === p.skill} onClick={() => onSelect(p.skill)} className={cx('grid w-full grid-cols-[104px_1fr_84px] items-center gap-3 rounded-md px-2 py-1.5 text-start text-sm hover:bg-raised', selected === p.skill && 'bg-raised')}>
+          <button
+            type="button"
+            aria-expanded={selected === p.skill}
+            onClick={() => onSelect(p.skill)}
+            className={cx(
+              'grid w-full grid-cols-[104px_1fr_84px] items-center gap-3 rounded-md px-2 py-1.5 text-start text-sm hover:bg-raised',
+              selected === p.skill && 'bg-raised',
+            )}
+          >
             <span>{t(`skill.${p.skill}`)}</span>
             <span className="relative h-3.5 overflow-hidden rounded-sm bg-line/50" dir="ltr">
               {[25, 50, 75].map((x) => (
                 <span key={x} className="absolute inset-y-0 w-px bg-line" style={{ left: `${x}%` }} />
               ))}
-              {p.score !== null && <span className="absolute inset-y-0 left-0 rounded-e-sm bg-accent" style={{ width: `${p.score}%`, opacity: 0.35 + 0.65 * p.confidence }} />}
+              {p.score !== null && (
+                <span
+                  className="absolute inset-y-0 left-0 rounded-e-sm bg-accent"
+                  style={{ width: `${p.score}%`, opacity: 0.35 + 0.65 * p.confidence }}
+                />
+              )}
             </span>
             <span className="num text-end">
               {p.score === null ? (
@@ -144,7 +180,10 @@ function DnaChart({ profile, selected, onSelect }: { profile: SkillState[]; sele
 function SkillDetail({ skill, evidence }: { skill: SkillState; evidence: Evidence[] }) {
   const t = useT()
   const f = useFormat()
-  const list = evidence.filter((e) => e.skill === skill.skill).slice(-6).reverse()
+  const list = evidence
+    .filter((e) => e.skill === skill.skill)
+    .slice(-6)
+    .reverse()
   return (
     <div className="mt-3 rounded-md bg-raised p-3.5 text-sm">
       <p>{t('intel.evidence', { n: skill.count, c: Math.round(skill.confidence * 100) })}</p>
@@ -152,7 +191,13 @@ function SkillDetail({ skill, evidence }: { skill: SkillState; evidence: Evidenc
         {list.map((e) => (
           <li key={e.id} className="flex items-center gap-3 text-[13px] text-muted">
             <Source kind={e.provenance} />
-            <span className="flex-1">{e.source.startsWith('quiz') ? t('evidence.quiz') : e.source === 'cover' ? t('evidence.cover') : t('evidence.take')}</span>
+            <span className="flex-1">
+              {e.source.startsWith('quiz')
+                ? t('evidence.quiz')
+                : e.source === 'cover'
+                  ? t('evidence.cover')
+                  : t('evidence.take')}
+            </span>
             <span>{f.date(e.at)}</span>
             <span className="num text-text">{f.num(Math.round(e.score))}</span>
           </li>
@@ -172,7 +217,12 @@ function TakesChart({ takes }: { takes: PracticeSession[] }) {
   const Y = (v: number) => 112 - v
   return (
     <figure dir="ltr">
-      <svg viewBox={`0 0 ${W} 124`} className="w-full" role="img" aria-label={t('intel.chartLabel', { a: pts[0]!.overall!, b: pts[pts.length - 1]!.overall! })}>
+      <svg
+        viewBox={`0 0 ${W} 124`}
+        className="w-full"
+        role="img"
+        aria-label={t('intel.chartLabel', { a: pts[0]!.overall!, b: pts[pts.length - 1]!.overall! })}
+      >
         {[0, 50, 100].map((v) => (
           <g key={v}>
             <line x1="30" x2={W - 14} y1={Y(v)} y2={Y(v)} stroke="var(--line)" />
@@ -181,9 +231,22 @@ function TakesChart({ takes }: { takes: PracticeSession[] }) {
             </text>
           </g>
         ))}
-        <polyline points={pts.map((p, i) => `${X(i)},${Y(p.overall!)}`).join(' ')} fill="none" stroke="var(--accent)" strokeWidth="2" />
+        <polyline
+          points={pts.map((p, i) => `${X(i)},${Y(p.overall!)}`).join(' ')}
+          fill="none"
+          stroke="var(--accent)"
+          strokeWidth="2"
+        />
         {pts.map((p, i) => (
-          <circle key={p.id} cx={X(i)} cy={Y(p.overall!)} r="3.5" fill="var(--accent)" stroke="var(--bg)" strokeWidth="1.5">
+          <circle
+            key={p.id}
+            cx={X(i)}
+            cy={Y(p.overall!)}
+            r="3.5"
+            fill="var(--accent)"
+            stroke="var(--bg)"
+            strokeWidth="1.5"
+          >
             <title>{`${p.title}: ${p.overall} (${f.date(p.at)})`}</title>
           </circle>
         ))}
@@ -204,8 +267,18 @@ function Autopsy({ onDone }: { onDone: (id: string) => void }) {
     try {
       const a = await importAudio(fl, s.sampleRate)
       const v = Number(bpm)
-      const report = await runJob('performance', { clip: { assetId: a.id }, opts: v >= 30 && v <= 300 ? { bpm: v } : {} })
-      const x = await add({ exerciseId: null, title: a.name, seconds: Math.round(a.length / a.sampleRate), bpm: report.bpm ? Math.round(report.bpm) : null, assetId: a.id, report })
+      const report = await runJob('performance', {
+        clip: { assetId: a.id },
+        opts: v >= 30 && v <= 300 ? { bpm: v } : {},
+      })
+      const x = await add({
+        exerciseId: null,
+        title: a.name,
+        seconds: Math.round(a.length / a.sampleRate),
+        bpm: report.bpm ? Math.round(report.bpm) : null,
+        assetId: a.id,
+        report,
+      })
       onDone(x.id)
     } catch (e) {
       if (!(e instanceof ImportError)) logError(e)
@@ -230,7 +303,12 @@ function Autopsy({ onDone }: { onDone: (id: string) => void }) {
           {busy ? t('runner.analysing') : t('autopsy.choose')}
         </Button>
         <Field label={t('autopsy.bpm')}>
-          <input className="field w-28" inputMode="numeric" value={bpm} onChange={(e) => setBpm(e.target.value)} />
+          <input
+            className="field w-28"
+            inputMode="numeric"
+            value={bpm}
+            onChange={(e) => setBpm(e.target.value)}
+          />
         </Field>
         <p className="max-w-md flex-1 text-[13px] text-muted">{t('autopsy.body')}</p>
         <input
@@ -256,7 +334,10 @@ function SessionReport({ session, onBack }: { session: PracticeSession; onBack: 
   const remove = useLibrary((x) => x.removeSession)
   useEffect(() => {
     let on = true
-    if (session.assetId) void db().then((d) => d.get('assets', session.assetId!)).then((a) => on && setAsset(a ?? null))
+    if (session.assetId)
+      void db()
+        .then((d) => d.get('assets', session.assetId!))
+        .then((a) => on && setAsset(a ?? null))
     return () => {
       on = false
     }
@@ -272,7 +353,12 @@ function SessionReport({ session, onBack }: { session: PracticeSession; onBack: 
           <Button
             variant="danger"
             onClick={() =>
-              void confirmDialog({ title: t('intel.deleteTake'), body: t('intel.deleteTakeBody'), action: t('common.delete'), danger: true }).then((ok) => {
+              void confirmDialog({
+                title: t('intel.deleteTake'),
+                body: t('intel.deleteTakeBody'),
+                action: t('common.delete'),
+                danger: true,
+              }).then((ok) => {
                 if (ok) void remove(session.id).then(onBack)
               })
             }

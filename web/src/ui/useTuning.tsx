@@ -16,14 +16,36 @@ export function TuningPicker() {
   return (
     <div className="flex flex-wrap items-end gap-3">
       <Field label={t('fretboard.tuning')}>
-        <Select value={s.tuningId} onChange={(tuningId) => s.set({ tuningId, ...(tuningId === 'custom' ? { customTuning: tuning } : {}) })} options={[...TUNINGS.map((x) => [x.id, x[s.lang]] as const), ['custom', t('fretboard.custom')] as const]} />
+        <Select
+          value={s.tuningId}
+          onChange={(tuningId) =>
+            s.set({ tuningId, ...(tuningId === 'custom' ? { customTuning: tuning } : {}) })
+          }
+          options={[
+            ...TUNINGS.map((x) => [x.id, x[s.lang]] as const),
+            ['custom', t('fretboard.custom')] as const,
+          ]}
+        />
       </Field>
       {s.tuningId === 'custom' && (
         <>
           <Field label={t('fretboard.strings')}>
             <Select
               value={tuning.length}
-              onChange={(n) => s.set({ customTuning: n > tuning.length ? [...Array.from({ length: n - tuning.length }, (_, i) => tuning[0]! - 5 * (n - tuning.length - i)), ...tuning] : tuning.slice(tuning.length - n) })}
+              onChange={(n) =>
+                s.set({
+                  customTuning:
+                    n > tuning.length
+                      ? [
+                          ...Array.from(
+                            { length: n - tuning.length },
+                            (_, i) => tuning[0]! - 5 * (n - tuning.length - i),
+                          ),
+                          ...tuning,
+                        ]
+                      : tuning.slice(tuning.length - n),
+                })
+              }
               options={[4, 5, 6, 7, 8, 9].map((n) => [n, String(n)] as const)}
             />
           </Field>

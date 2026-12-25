@@ -69,7 +69,17 @@ export default function Songs() {
         <div className="grid gap-8 lg:grid-cols-[210px_1fr]">
           <nav aria-label={t('songs.list')} className="flex gap-1 overflow-x-auto lg:flex-col">
             {songs!.map((x) => (
-              <button key={x.id} type="button" aria-current={x.id === cur.id || undefined} onClick={() => setQ({ id: x.id })} dir="auto" className={cx('max-w-52 shrink-0 truncate rounded-md px-3 py-2 text-start text-sm', x.id === cur.id ? 'bg-raised font-medium' : 'text-muted hover:text-text')}>
+              <button
+                key={x.id}
+                type="button"
+                aria-current={x.id === cur.id || undefined}
+                onClick={() => setQ({ id: x.id })}
+                dir="auto"
+                className={cx(
+                  'max-w-52 shrink-0 truncate rounded-md px-3 py-2 text-start text-sm',
+                  x.id === cur.id ? 'bg-raised font-medium' : 'text-muted hover:text-text',
+                )}
+              >
                 {x.title}
               </button>
             ))}
@@ -107,7 +117,8 @@ function SongDetail({ song, onChange }: { song: Song; onChange: () => Promise<un
   }, [player.playing, loop])
   useEffect(
     () => () => {
-      if (seconds.current >= 30) void addSession({ exerciseId: null, title: song.title, bpm: null, seconds: seconds.current })
+      if (seconds.current >= 30)
+        void addSession({ exerciseId: null, title: song.title, bpm: null, seconds: seconds.current })
     },
     [addSession, song.title],
   )
@@ -119,7 +130,11 @@ function SongDetail({ song, onChange }: { song: Song; onChange: () => Promise<un
     setP(0)
     ac.current = new AbortController()
     try {
-      const analysis = await runJob('song', { clip: { assetId: song.assetId } }, { onProgress: setP, signal: ac.current.signal })
+      const analysis = await runJob(
+        'song',
+        { clip: { assetId: song.assetId } },
+        { onProgress: setP, signal: ac.current.signal },
+      )
       await save({ analysis })
     } catch (e) {
       if (!isAbort(e)) {
@@ -145,7 +160,12 @@ function SongDetail({ song, onChange }: { song: Song; onChange: () => Promise<un
       await saveProject({
         ...pr,
         key: a ? { root: a.key.root, scaleId: a.key.mode } : null,
-        markers: (a?.sections ?? []).map((s) => ({ id: uid(), time: s.start, end: s.end, name: t('song.part', { l: s.label }) })),
+        markers: (a?.sections ?? []).map((s) => ({
+          id: uid(),
+          time: s.start,
+          end: s.end,
+          name: t('song.part', { l: s.label }),
+        })),
         ...(section ? { loop: { enabled: true, ...section } } : {}),
       })
     }
@@ -154,12 +174,29 @@ function SongDetail({ song, onChange }: { song: Song; onChange: () => Promise<un
   return (
     <div className="min-w-0">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <input key={song.title} aria-label={t('songs.name')} dir="auto" defaultValue={song.title} maxLength={120} className="min-w-0 flex-1 rounded-md border border-transparent bg-transparent text-xl font-semibold hover:border-line" onBlur={(e) => e.target.value.trim() && e.target.value !== song.title && void save({ title: e.target.value.trim() })} />
+        <input
+          key={song.title}
+          aria-label={t('songs.name')}
+          dir="auto"
+          defaultValue={song.title}
+          maxLength={120}
+          className="min-w-0 flex-1 rounded-md border border-transparent bg-transparent text-xl font-semibold hover:border-line"
+          onBlur={(e) =>
+            e.target.value.trim() &&
+            e.target.value !== song.title &&
+            void save({ title: e.target.value.trim() })
+          }
+        />
         <Button
           size="sm"
           variant="danger"
           onClick={() =>
-            void confirmDialog({ title: t('songs.delete'), body: t('songs.deleteBody'), action: t('common.delete'), danger: true }).then(async (ok) => {
+            void confirmDialog({
+              title: t('songs.delete'),
+              body: t('songs.deleteBody'),
+              action: t('common.delete'),
+              danger: true,
+            }).then(async (ok) => {
               if (!ok) return
               await (await db()).delete('songs', song.id)
               await collectGarbage()
@@ -171,7 +208,14 @@ function SongDetail({ song, onChange }: { song: Song; onChange: () => Promise<un
           {t('common.delete')}
         </Button>
       </div>
-      <ReferencePlayer asset={asset} player={player} analysis={a} loop={loop} onLoop={setLoop} spans={a?.difficult.map((d) => ({ ...d, color: '--warn' }))} />
+      <ReferencePlayer
+        asset={asset}
+        player={player}
+        analysis={a}
+        loop={loop}
+        onLoop={setLoop}
+        spans={a?.difficult.map((d) => ({ ...d, color: '--warn' }))}
+      />
       <div className="mt-6">
         {p !== null ? (
           <div className="flex max-w-md items-center gap-3" role="status">
@@ -205,12 +249,24 @@ function SongDetail({ song, onChange }: { song: Song; onChange: () => Promise<un
           <Button disabled={!loop} onClick={() => loop && void toProject(loop)}>
             {t('song.recordSection')}
           </Button>
-          {a && a.chords.length > 0 && <Button onClick={() => void nav(`/learn/chords?root=${a.chords[0]!.root}&type=${a.chords[0]!.type}`)}>{t('song.learnChords')}</Button>}
+          {a && a.chords.length > 0 && (
+            <Button
+              onClick={() => void nav(`/learn/chords?root=${a.chords[0]!.root}&type=${a.chords[0]!.type}`)}
+            >
+              {t('song.learnChords')}
+            </Button>
+          )}
         </div>
         {!loop && <p className="mt-2 text-[13px] text-muted">{t('song.recordHint')}</p>}
       </Section>
       <Section title={t('project.notes')}>
-        <textarea className="field min-h-24 w-full" dir="auto" defaultValue={song.notes} aria-label={t('project.notes')} onBlur={(e) => e.target.value !== song.notes && void save({ notes: e.target.value })} />
+        <textarea
+          className="field min-h-24 w-full"
+          dir="auto"
+          defaultValue={song.notes}
+          aria-label={t('project.notes')}
+          onBlur={(e) => e.target.value !== song.notes && void save({ notes: e.target.value })}
+        />
         <p className="mt-1 text-xs text-muted">{t('songs.added', { d: f.date(song.createdAt) })}</p>
       </Section>
     </div>

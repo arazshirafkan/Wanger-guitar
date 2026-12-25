@@ -54,13 +54,25 @@ export const DEFAULTS: Settings = {
   onboarded: false,
   lessons: {},
   quizBest: {},
-  ai: { provider: 'local', baseUrl: 'http://localhost:11434/v1', model: '', apiKey: '', consent: false, dailyLimit: 50 },
+  ai: {
+    provider: 'local',
+    baseUrl: 'http://localhost:11434/v1',
+    model: '',
+    apiKey: '',
+    consent: false,
+    dailyLimit: 50,
+  },
   aiUsage: { day: '', count: 0 },
 }
 
 export const useSettings = create<Settings & { set: (p: Partial<Settings>) => void; reset: () => void }>()(
-  persist(
-    (set) => ({ ...DEFAULTS, set: (p) => set(p), reset: () => set(DEFAULTS) }),
-    { name: 'wanger-settings', version: 1, merge: (saved, cur) => ({ ...cur, ...(saved as object), ai: { ...cur.ai, ...((saved as Partial<Settings> | undefined)?.ai ?? {}) } }) },
-  ),
+  persist((set) => ({ ...DEFAULTS, set: (p) => set(p), reset: () => set(DEFAULTS) }), {
+    name: 'wanger-settings',
+    version: 1,
+    merge: (saved, cur) => ({
+      ...cur,
+      ...(saved as object),
+      ai: { ...cur.ai, ...((saved as Partial<Settings> | undefined)?.ai ?? {}) },
+    }),
+  }),
 )

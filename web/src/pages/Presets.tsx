@@ -28,16 +28,40 @@ export function ChainLine({ p }: { p: Pick<Preset, 'effects'> }) {
   )
 }
 
-export function PresetRow({ p, playing, onPlay, children }: { p: Pick<Preset, 'name' | 'category' | 'target' | 'effects' | 'description'>; playing: boolean; onPlay: () => void; children?: React.ReactNode }) {
+export function PresetRow({
+  p,
+  playing,
+  onPlay,
+  children,
+}: {
+  p: Pick<Preset, 'name' | 'category' | 'target' | 'effects' | 'description'>
+  playing: boolean
+  onPlay: () => void
+  children?: React.ReactNode
+}) {
   const t = useT()
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
-      <button type="button" aria-label={`${playing ? t('common.stop') : t('preset.preview')}: ${p.name}`} onClick={onPlay} className="inline-flex size-9 items-center justify-center rounded-full border border-line hover:border-accent hover:text-accent">
-        {playing ? <Square className="size-3.5 fill-current" /> : <Play className="ms-0.5 size-3.5 fill-current" />}
+      <button
+        type="button"
+        aria-label={`${playing ? t('common.stop') : t('preset.preview')}: ${p.name}`}
+        onClick={onPlay}
+        className="inline-flex size-9 items-center justify-center rounded-full border border-line hover:border-accent hover:text-accent"
+      >
+        {playing ? (
+          <Square className="size-3.5 fill-current" />
+        ) : (
+          <Play className="ms-0.5 size-3.5 fill-current" />
+        )}
       </button>
       <div className="min-w-52 flex-1">
         <p className="font-medium">
-          <bdi>{p.name}</bdi> <span className="text-[13px] font-normal text-muted">{p.category === 'mine' ? t(p.target === 'vocal' ? 'role.vocal' : 'role.guitar') : t(`preset.${p.category}` as MsgKey)}</span>
+          <bdi>{p.name}</bdi>{' '}
+          <span className="text-[13px] font-normal text-muted">
+            {p.category === 'mine'
+              ? t(p.target === 'vocal' ? 'role.vocal' : 'role.guitar')
+              : t(`preset.${p.category}` as MsgKey)}
+          </span>
         </p>
         {p.description && (
           <p className="text-[13px]" dir="auto">
@@ -86,15 +110,34 @@ export default function Presets() {
       const { loadProject, saveProject } = await import('@/lib/projects')
       const { makeTrack } = await import('@/engine/factory')
       const q = (await loadProject(id))!
-      await saveProject({ ...q, tracks: [makeTrack(t(`track.${p.target}`), 'audio', p.target, 0, { armed: true, effects: chainFromPreset(p) })] })
+      await saveProject({
+        ...q,
+        tracks: [
+          makeTrack(t(`track.${p.target}`), 'audio', p.target, 0, {
+            armed: true,
+            effects: chainFromPreset(p),
+          }),
+        ],
+      })
       void nav(`/studio/${id}`)
     })
   const importFile = async (f: File) => {
     try {
       const j = JSON.parse(await f.text()) as Partial<Preset>
-      const effects = (Array.isArray(j.effects) ? j.effects : []).filter((e) => effectDef(e?.type)).map((e) => ({ type: e.type, bypass: e.bypass === true, params: sanitizeParams(e.type, e.params ?? {}) }))
+      const effects = (Array.isArray(j.effects) ? j.effects : [])
+        .filter((e) => effectDef(e?.type))
+        .map((e) => ({
+          type: e.type,
+          bypass: e.bypass === true,
+          params: sanitizeParams(e.type, e.params ?? {}),
+        }))
       if (!effects.length || typeof j.name !== 'string') throw new Error('format')
-      await savePreset({ name: j.name.slice(0, 60), category: 'mine', target: j.target === 'vocal' ? 'vocal' : 'guitar', effects })
+      await savePreset({
+        name: j.name.slice(0, 60),
+        category: 'mine',
+        target: j.target === 'vocal' ? 'vocal' : 'guitar',
+        effects,
+      })
       setTarget(j.target === 'vocal' ? 'vocal' : 'guitar')
     } catch {
       toast(t('preset.badFile'), 'error')
@@ -123,8 +166,27 @@ export default function Presets() {
         }}
       />
       <div className="mb-6 flex flex-wrap gap-3">
-        <Segmented label={t('preset.target')} value={target} onChange={(v) => (setTarget(v), setCat(''))} options={[['guitar', t('role.guitar')], ['vocal', t('role.vocal')]]} />
-        <Select aria-label={t('preset.category')} className="h-8!" value={cat} onChange={setCat} options={[['', t('common.all')] as const, ...(target === 'guitar' ? GUITAR_CATEGORIES : VOCAL_CATEGORIES).map((c) => [c as string, t(`preset.${c}`)] as const)]} />
+        <Segmented
+          label={t('preset.target')}
+          value={target}
+          onChange={(v) => (setTarget(v), setCat(''))}
+          options={[
+            ['guitar', t('role.guitar')],
+            ['vocal', t('role.vocal')],
+          ]}
+        />
+        <Select
+          aria-label={t('preset.category')}
+          className="h-8!"
+          value={cat}
+          onChange={setCat}
+          options={[
+            ['', t('common.all')] as const,
+            ...(target === 'guitar' ? GUITAR_CATEGORIES : VOCAL_CATEGORIES).map(
+              (c) => [c as string, t(`preset.${c}`)] as const,
+            ),
+          ]}
+        />
       </div>
       <Section title={t('preset.mine')}>
         {mine.length ? (
@@ -134,16 +196,55 @@ export default function Presets() {
                 <Button size="sm" onClick={() => use(p)}>
                   {t('preset.use')}
                 </Button>
-                <Button size="sm" onClick={() => download(new Blob([JSON.stringify({ name: p.name, target: p.target, effects: p.effects }, null, 1)], { type: 'application/json' }), `${p.name}.json`)}>
+                <Button
+                  size="sm"
+                  onClick={() =>
+                    download(
+                      new Blob(
+                        [JSON.stringify({ name: p.name, target: p.target, effects: p.effects }, null, 1)],
+                        { type: 'application/json' },
+                      ),
+                      `${p.name}.json`,
+                    )
+                  }
+                >
                   {t('preset.export')}
                 </Button>
                 {me && (
-                  <Button size="sm" onClick={() => api('/community/presets', { method: 'POST', json: { name: p.name, description: '', category: target === 'vocal' ? 'studioVocal' : 'clean', target: p.target, effects: p.effects } }).then(() => toast(t('community.published'))).catch((e: unknown) => toast(t(apiMessage(e)), 'error'))}>
+                  <Button
+                    size="sm"
+                    onClick={() =>
+                      api('/community/presets', {
+                        method: 'POST',
+                        json: {
+                          name: p.name,
+                          description: '',
+                          category: target === 'vocal' ? 'studioVocal' : 'clean',
+                          target: p.target,
+                          effects: p.effects,
+                        },
+                      })
+                        .then(() => toast(t('community.published')))
+                        .catch((e: unknown) => toast(t(apiMessage(e)), 'error'))
+                    }
+                  >
                     <Share2 className="size-3.5" />
                     {t('community.publish')}
                   </Button>
                 )}
-                <Button size="sm" variant="danger" aria-label={`${t('common.delete')}: ${p.name}`} onClick={() => void confirmDialog({ title: t('preset.delete'), body: p.name, action: t('common.delete'), danger: true }).then((ok) => (ok ? deletePreset(p.id) : undefined))}>
+                <Button
+                  size="sm"
+                  variant="danger"
+                  aria-label={`${t('common.delete')}: ${p.name}`}
+                  onClick={() =>
+                    void confirmDialog({
+                      title: t('preset.delete'),
+                      body: p.name,
+                      action: t('common.delete'),
+                      danger: true,
+                    }).then((ok) => (ok ? deletePreset(p.id) : undefined))
+                  }
+                >
                   <Trash2 className="size-3.5" />
                 </Button>
               </PresetRow>

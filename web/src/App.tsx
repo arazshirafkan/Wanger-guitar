@@ -1,4 +1,20 @@
-import { Activity, AudioWaveform, BookOpen, Disc3, FolderOpen, Home as HomeIcon, Menu, MessageCircleQuestion, Mic2, Music4, Settings as Cog, SlidersHorizontal, Timer, User, Users } from 'lucide-react'
+import {
+  Activity,
+  AudioWaveform,
+  BookOpen,
+  Disc3,
+  FolderOpen,
+  Home as HomeIcon,
+  Menu,
+  MessageCircleQuestion,
+  Mic2,
+  Music4,
+  Settings as Cog,
+  SlidersHorizontal,
+  Timer,
+  User,
+  Users,
+} from 'lucide-react'
 import type { ComponentType } from 'react'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { NavLink, Outlet, Route, Routes, useLocation } from 'react-router'
@@ -80,7 +96,19 @@ function Loading() {
 function NavItem({ item, onClick }: { item: Item; onClick?: () => void }) {
   const t = useT()
   return (
-    <NavLink to={item.to} end={item.to === '/'} onClick={onClick} className={({ isActive }) => cx('flex h-9 items-center gap-2.5 rounded-md px-2.5 text-sm transition-colors', isActive ? 'bg-raised font-medium text-text shadow-[inset_3px_0_0_var(--accent)] rtl:shadow-[inset_-3px_0_0_var(--accent)]' : 'text-muted hover:bg-raised hover:text-text')}>
+    <NavLink
+      to={item.to}
+      end={item.to === '/'}
+      onClick={onClick}
+      className={({ isActive }) =>
+        cx(
+          'flex h-9 items-center gap-2.5 rounded-md px-2.5 text-sm transition-colors',
+          isActive
+            ? 'bg-raised font-medium text-text shadow-[inset_3px_0_0_var(--accent)] rtl:shadow-[inset_-3px_0_0_var(--accent)]'
+            : 'text-muted hover:bg-raised hover:text-text',
+        )
+      }
+    >
       <item.icon className="size-[17px]" />
       {t(item.key)}
     </NavLink>
@@ -94,11 +122,17 @@ function Shell() {
   const toggleAssistant = useAssistantPanel((s) => s.toggle)
   return (
     <div className="flex min-h-dvh">
-      <a href="#main" className="sr-only z-50 rounded-md bg-accent px-3 py-2 text-accent-ink focus:not-sr-only focus:fixed focus:start-3 focus:top-3">
+      <a
+        href="#main"
+        className="sr-only z-50 rounded-md bg-accent px-3 py-2 text-accent-ink focus:not-sr-only focus:fixed focus:start-3 focus:top-3"
+      >
         {t('nav.skip')}
       </a>
       <aside className="sticky top-0 hidden h-dvh w-52 shrink-0 flex-col border-e border-line bg-surface px-3 py-4 md:flex">
-        <NavLink to="/" className="ltr mb-5 flex items-center gap-2 px-2.5 text-[15px] font-bold tracking-tight [font-stretch:118%]">
+        <NavLink
+          to="/"
+          className="ltr mb-5 flex items-center gap-2 px-2.5 text-[15px] font-bold tracking-tight [font-stretch:118%]"
+        >
           <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" className="size-6" />
           Wanger Guitar
         </NavLink>
@@ -111,7 +145,11 @@ function Shell() {
             </div>
           ))}
         </nav>
-        <button type="button" onClick={toggleAssistant} className="mt-3 flex h-9 items-center gap-2.5 rounded-md border border-line px-2.5 text-sm hover:border-muted">
+        <button
+          type="button"
+          onClick={toggleAssistant}
+          className="mt-3 flex h-9 items-center gap-2.5 rounded-md border border-line px-2.5 text-sm hover:border-muted"
+        >
           <MessageCircleQuestion className="size-[17px]" />
           {t('assistant.title')}
         </button>
@@ -123,14 +161,31 @@ function Shell() {
           </Suspense>
         </ErrorBoundary>
       </main>
-      <nav aria-label={t('nav.main')} className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
+      <nav
+        aria-label={t('nav.main')}
+        className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
+      >
         {MOBILE.map((i) => (
-          <NavLink key={i.to} to={i.to} end={i.to === '/'} className={({ isActive }) => cx('flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px]', isActive ? 'text-accent' : 'text-muted')}>
+          <NavLink
+            key={i.to}
+            to={i.to}
+            end={i.to === '/'}
+            className={({ isActive }) =>
+              cx(
+                'flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px]',
+                isActive ? 'text-accent' : 'text-muted',
+              )
+            }
+          >
             <i.icon className="size-5" />
             {t(i.key)}
           </NavLink>
         ))}
-        <button type="button" onClick={() => setMore(true)} className="flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] text-muted">
+        <button
+          type="button"
+          onClick={() => setMore(true)}
+          className="flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] text-muted"
+        >
           <Menu className="size-5" />
           {t('nav.more')}
         </button>

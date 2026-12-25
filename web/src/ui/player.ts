@@ -62,7 +62,8 @@ export function usePlayer(assetId: string | undefined): PlayerState {
       if (!assetId) return
       stop()
       const token = live.current.token
-      if (!buffer.current || !buffer.current.key.startsWith(assetId)) buffer.current = { key: `${assetId}:1:0`, b: toBuffer(assetId) }
+      if (!buffer.current || !buffer.current.key.startsWith(assetId))
+        buffer.current = { key: `${assetId}:1:0`, b: toBuffer(assetId) }
       const c = auditionContext()
       const b = await buffer.current.b
       if (token !== live.current.token) return
@@ -123,7 +124,11 @@ export function usePlayer(assetId: string | undefined): PlayerState {
       else {
         setPreparing(0)
         try {
-          const a = await runJob('stretch', { clip: { assetId }, rate: speed, semitones }, { signal: ac.signal, onProgress: setPreparing })
+          const a = await runJob(
+            'stretch',
+            { clip: { assetId }, rate: speed, semitones },
+            { signal: ac.signal, onProgress: setPreparing },
+          )
           buffer.current = { key, b: toBuffer(a.id) }
         } catch {
           return

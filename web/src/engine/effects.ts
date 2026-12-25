@@ -71,23 +71,34 @@ class Delay {
 
 /** 4× oversampling around a memoryless waveshaper, with 8th-order Butterworth filters on both sides. */
 class Oversampler {
-  private readonly up: Biquad[]
-  private readonly down: Biquad[]
+  // eight biquad sections (four up, four down) in flat arrays: this is the hottest loop of the engine
+  private readonly c = new Float64Array(12)
+  private readonly z = new Float64Array(16)
   constructor(sr: number) {
-    const qs = [0.5098, 0.6013, 0.9, 2.5629]
-    const mk = () => qs.map((q) => new Biquad().set('lowpass', sr * 0.44, sr * 4, q))
-    this.up = mk()
-    this.down = mk()
+    ;[0.5098, 0.6013, 0.9, 2.5629].forEach((q, i) => {
+      const f = new Biquad().set('lowpass', sr * 0.44, sr * 4, q)
+      this.c.set([f.b0, f.a1, f.a2], i * 3)
+    })
+  }
+  /** Four cascaded low-pass sections; b1 = 2·b0 and b2 = b0 for this filter type. */
+  private filter(input: number, z: Float64Array, o: number): number {
+    const c = this.c
+    let v = input + 1e-18
+    for (let i = 0, s = o; i < 12; i += 3, s += 2) {
+      const w = c[i]! * v
+      const y = w + z[s]!
+      z[s] = 2 * w - c[i + 1]! * y + z[s + 1]!
+      z[s + 1] = w - c[i + 2]! * y
+      v = y
+    }
+    return v
   }
   run(x: number, shape: (v: number) => number): number {
-    let y = 0
-    for (let k = 0; k < 4; k++) {
-      let v = k === 0 ? x * 4 : 0
-      for (const f of this.up) v = f.tick(v)
-      v = shape(v)
-      for (const f of this.down) v = f.tick(v)
-      if (k === 0) y = v
-    }
+    const z = this.z
+    const y = this.filter(shape(this.filter(x * 4, z, 0)), z, 8)
+    this.filter(shape(this.filter(0, z, 0)), z, 8)
+    this.filter(shape(this.filter(0, z, 0)), z, 8)
+    this.filter(shape(this.filter(0, z, 0)), z, 8)
     return y
   }
 }
@@ -101,18 +112,52 @@ class Stereo<T> {
   }
 }
 
+/** Rational approximation of tanh, within 0.0001 everywhere; several times faster than Math.tanh. */
+export function softClip(x: number): number {
+  if (x > 4.97) return 1
+  if (x < -4.97) return -1
+  const q = x * x
+  return (x * (135135 + q * (17325 + q * (378 + q)))) / (135135 + q * (62370 + q * (3150 + q * 28)))
+}
+
+const HISTORY = 8192
+/**
+ * Two independent channels. A mono signal, the usual case for guitar, is computed once and copied. When the channels
+ * start to differ, the idle side first runs through the recent input so its filters hold the same state.
+ */
 function perChannel(
   sr: number,
   mk: (sr: number) => { update(p: Record<string, number>): void; tick(x: number): number },
 ): EffectProcessor {
   const s = new Stereo(() => mk(sr))
+  const past = new Float32Array(HISTORY)
+  let w = 0
+  let linked = true
+  let same = 0
   return {
     update(q) {
       s.l.update(q)
       s.r.update(q)
     },
     process(L, R, n) {
+      let equal = true
+      for (let i = 0; i < n && equal; i++) equal = L[i] === R[i]
+      same = equal ? same + n : 0
+      if (linked && !equal) {
+        linked = false
+        for (let i = 0; i < HISTORY; i++) s.r.tick(past[(w + i) % HISTORY]!)
+      } else if (!linked && same > HISTORY) linked = true
+      if (linked) {
+        for (let i = 0; i < n; i++) {
+          past[w] = L[i]!
+          w = (w + 1) % HISTORY
+          R[i] = L[i] = s.l.tick(L[i]!)
+        }
+        return
+      }
       for (let i = 0; i < n; i++) {
+        past[w] = L[i]!
+        w = (w + 1) % HISTORY
         L[i] = s.l.tick(L[i]!)
         R[i] = s.r.tick(R[i]!)
       }
@@ -573,7 +618,7 @@ export const EFFECTS: EffectDef[] = [
     group: 'drive',
     params: driveParams(45, 4500, -6),
     // soft asymmetric saturation with the clean low end cut before clipping
-    create: drive((x, g) => (x > 0 ? Math.tanh(x * g) : 0.85 * Math.tanh(x * g * 1.15)), 320, 36),
+    create: drive((x, g) => (x > 0 ? softClip(x * g) : 0.85 * softClip(x * g * 1.15)), 320, 36),
   },
   {
     type: 'distortion',
@@ -626,8 +671,8 @@ export const EFFECTS: EffectDef[] = [
         let sag = 0
         let off = 0
         const sagC = coef(60, sr)
-        const s1 = (v: number) => Math.tanh(v * g1 + asym) - off
-        const s2 = (v: number) => Math.tanh(v * hard)
+        const s1 = (v: number) => softClip(v * g1 + asym) - off
+        const s2 = (v: number) => softClip(v * hard)
         return {
           update(q) {
             const m = AMPS[Math.round(q.model!)] ?? AMPS[0]!
@@ -636,7 +681,7 @@ export const EFFECTS: EffectDef[] = [
             g2 = dbToGain(db * 0.4)
             hard = m.hard
             asym = m.asym
-            off = Math.tanh(asym)
+            off = softClip(asym)
             out = dbToGain(q.master!)
             cut.set('highpass', m.lowCut, sr)
             bright.set('highshelf', 2200, sr, 0.7, 4)
@@ -786,7 +831,7 @@ export const EFFECTS: EffectDef[] = [
           }),
         process(L, R, n) {
           const g = (o: number) =>
-            1 - q.depth * (0.5 + (0.5 * Math.tanh(q.k * Math.sin(2 * Math.PI * (ph + o)))) / Math.tanh(q.k))
+            1 - q.depth * (0.5 + (0.5 * softClip(q.k * Math.sin(2 * Math.PI * (ph + o)))) / softClip(q.k))
           for (let i = 0; i < n; i++) {
             ph += q.rate / sr
             if (ph >= 1) ph -= 1

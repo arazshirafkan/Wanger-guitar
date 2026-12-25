@@ -20,7 +20,19 @@ import { useSettings } from '@/lib/settings'
 import { useLibrary } from '@/store/library'
 import { useStudio } from '@/store/studio'
 import { ExportPanel } from '@/ui/ExportPanel'
-import { Button, cx, Empty, Notice, Page, Progress, Section, Segmented, Slider, Source, toast } from '@/ui/kit'
+import {
+  Button,
+  cx,
+  Empty,
+  Notice,
+  Page,
+  Progress,
+  Section,
+  Segmented,
+  Slider,
+  Source,
+  toast,
+} from '@/ui/kit'
 import { usePlayer } from '@/ui/player'
 import { ReferencePlayer } from '@/ui/ReferencePlayer'
 import { ChordLane, SongFacts } from '@/ui/SongView'
@@ -138,7 +150,9 @@ function Workspace({ id }: { id: string }) {
       </Page>
     )
   const ref = project.tracks.find((k) => k.role === 'reference')
-  const own = project.tracks.filter((k) => k !== ref && k.kind === 'audio' && k.regions.length && !k.name.startsWith('Stem'))
+  const own = project.tracks.filter(
+    (k) => k !== ref && k.kind === 'audio' && k.regions.length && !k.name.startsWith('Stem'),
+  )
   const done: Record<Step, boolean> = {
     reference: !!analysis,
     stems: project.tracks.some((k) => STEM_NAMES.some((n) => k.name === t(`stem.${n}`))),
@@ -154,16 +168,31 @@ function Workspace({ id }: { id: string }) {
       actions={
         <>
           <TransportButtons />
-          <Link to={`/studio/${id}`} className="inline-flex h-9 items-center gap-1.5 rounded-md border border-line bg-raised px-3.5 text-sm font-medium hover:border-muted">
+          <Link
+            to={`/studio/${id}`}
+            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-line bg-raised px-3.5 text-sm font-medium hover:border-muted"
+          >
             <SlidersHorizontal className="size-4" />
             {t('home.openStudio')}
           </Link>
         </>
       }
     >
-      <nav aria-label={t('cover.steps')} className="mb-7 flex gap-px overflow-x-auto rounded-md border border-line bg-line">
+      <nav
+        aria-label={t('cover.steps')}
+        className="mb-7 flex gap-px overflow-x-auto rounded-md border border-line bg-line"
+      >
         {STEPS.map((x) => (
-          <button key={x} type="button" aria-current={step === x ? 'step' : undefined} onClick={() => setStep(x)} className={cx('flex min-w-28 flex-1 items-center justify-center gap-1.5 px-3 py-2 text-sm whitespace-nowrap', step === x ? 'bg-accent font-medium text-accent-ink' : 'bg-surface hover:bg-raised')}>
+          <button
+            key={x}
+            type="button"
+            aria-current={step === x ? 'step' : undefined}
+            onClick={() => setStep(x)}
+            className={cx(
+              'flex min-w-28 flex-1 items-center justify-center gap-1.5 px-3 py-2 text-sm whitespace-nowrap',
+              step === x ? 'bg-accent font-medium text-accent-ink' : 'bg-surface hover:bg-raised',
+            )}
+          >
             {done[x] && <Check className="size-3.5" />}
             {t(`cover.step.${x}`)}
           </button>
@@ -183,7 +212,12 @@ function Workspace({ id }: { id: string }) {
       {step === 'record' && <Record projectId={id} own={own} />}
       {step === 'sync' && <Sync reference={ref} own={own} />}
       {step === 'check' && <Check_ project={project} mix={mix} onMix={setMix} own={own} />}
-      {step === 'export' && <ExportPanel project={project} onConfig={(exportConfig) => useStudio.getState().update((q) => ({ ...q, exportConfig }))} />}
+      {step === 'export' && (
+        <ExportPanel
+          project={project}
+          onConfig={(exportConfig) => useStudio.getState().update((q) => ({ ...q, exportConfig }))}
+        />
+      )}
     </Page>
   )
 }
@@ -192,7 +226,10 @@ function useAsset(id: string | undefined): AssetMeta | null {
   const [a, set] = useState<AssetMeta | null>(null)
   useEffect(() => {
     let on = true
-    if (id) void db().then((d) => d.get('assets', id)).then((x) => on && set(x ?? null))
+    if (id)
+      void db()
+        .then((d) => d.get('assets', id))
+        .then((x) => on && set(x ?? null))
     return () => {
       on = false
     }
@@ -200,7 +237,15 @@ function useAsset(id: string | undefined): AssetMeta | null {
   return a && a.id === id ? a : null
 }
 
-function Reference({ track, analysis, onAnalysis }: { track?: Track; analysis: SongAnalysis | null; onAnalysis: (a: SongAnalysis) => void }) {
+function Reference({
+  track,
+  analysis,
+  onAnalysis,
+}: {
+  track?: Track
+  analysis: SongAnalysis | null
+  onAnalysis: (a: SongAnalysis) => void
+}) {
   const t = useT()
   const region = track?.regions[0]
   const asset = useAsset(region?.processing?.sourceAssetId ?? region?.assetId)
@@ -242,7 +287,12 @@ function Reference({ track, analysis, onAnalysis }: { track?: Track; analysis: S
                     ...p,
                     bpm: analysis.tempo.bpm ? Math.round(analysis.tempo.bpm * 100) / 100 : p.bpm,
                     key: { root: analysis.key.root, scaleId: analysis.key.mode },
-                    markers: analysis.sections.map((s) => ({ id: uid(), time: (region?.start ?? 0) + s.start, end: (region?.start ?? 0) + s.end, name: t('song.part', { l: s.label }) })),
+                    markers: analysis.sections.map((s) => ({
+                      id: uid(),
+                      time: (region?.start ?? 0) + s.start,
+                      end: (region?.start ?? 0) + s.end,
+                      name: t('song.part', { l: s.label }),
+                    })),
                   }))
                 }
               >
@@ -281,12 +331,28 @@ function Stems({ track }: { track?: Track }) {
     setP(0)
     try {
       const out = await separate(asset, engine, setP, ac.current.signal)
-      const roles: Record<StemName, Track['role']> = { vocals: 'vocal', drums: 'drums', bass: 'bass', other: 'reference' }
+      const roles: Record<StemName, Track['role']> = {
+        vocals: 'vocal',
+        drums: 'drums',
+        bass: 'bass',
+        other: 'reference',
+      }
       update((q) => ({
         ...q,
         tracks: [
-          ...q.tracks.filter((k) => !made.some((m) => m.id === k.id)).map((k) => (k.id === track!.id ? { ...k, mute: true } : k)),
-          ...STEM_NAMES.flatMap((n, i) => (out[n] ? [makeTrack(t(`stem.${n}`), 'audio', roles[n], i + 3, { volumeDb: track!.volumeDb, regions: [makeRegion({ ...region, id: uid(), assetId: out[n].id, name: t(`stem.${n}`) })] })] : [])),
+          ...q.tracks
+            .filter((k) => !made.some((m) => m.id === k.id))
+            .map((k) => (k.id === track!.id ? { ...k, mute: true } : k)),
+          ...STEM_NAMES.flatMap((n, i) =>
+            out[n]
+              ? [
+                  makeTrack(t(`stem.${n}`), 'audio', roles[n], i + 3, {
+                    volumeDb: track!.volumeDb,
+                    regions: [makeRegion({ ...region, id: uid(), assetId: out[n].id, name: t(`stem.${n}`) })],
+                  }),
+                ]
+              : [],
+          ),
         ],
       }))
     } catch (e) {
@@ -301,14 +367,31 @@ function Stems({ track }: { track?: Track }) {
   return (
     <div className="max-w-2xl">
       <p className="mb-4 text-muted">{t('stems.lead')}</p>
-      <Segmented label={t('stems.engine')} value={engine} onChange={setEngine} options={[['device', t('stems.device')], ...(model ? [['server', t('stems.server', { m: model })] as const] : [])]} />
+      <Segmented
+        label={t('stems.engine')}
+        value={engine}
+        onChange={setEngine}
+        options={[
+          ['device', t('stems.device')],
+          ...(model ? [['server', t('stems.server', { m: model })] as const] : []),
+        ]}
+      />
       <div className="mt-3">
-        <Notice tone={engine === 'device' ? 'warn' : 'info'}>{engine === 'device' ? t('stems.deviceNote') : t('stems.serverNote')}</Notice>
+        <Notice tone={engine === 'device' ? 'warn' : 'info'}>
+          {engine === 'device' ? t('stems.deviceNote') : t('stems.serverNote')}
+        </Notice>
       </div>
-      {!model && <p className="mt-2 text-[13px] text-muted">{info ? t('stems.needAccount') : t('stems.needServer')}</p>}
+      {!model && (
+        <p className="mt-2 text-[13px] text-muted">{info ? t('stems.needAccount') : t('stems.needServer')}</p>
+      )}
       {engine === 'server' && (
         <label className="mt-3 flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="size-4 accent-(--accent)" />
+          <input
+            type="checkbox"
+            checked={consent}
+            onChange={(e) => setConsent(e.target.checked)}
+            className="size-4 accent-(--accent)"
+          />
           {t('stems.consent')}
         </label>
       )}
@@ -332,11 +415,25 @@ function Stems({ track }: { track?: Track }) {
           {made.map((k) => (
             <li key={k.id} className="flex items-center gap-4 py-2.5">
               <span className="w-24 text-sm">{k.name}</span>
-              <Button size="sm" aria-pressed={k.mute} variant={k.mute ? 'primary' : 'plain'} onClick={() => update((q) => E.mapTrack(q, k.id, (x) => ({ ...x, mute: !x.mute })))}>
+              <Button
+                size="sm"
+                aria-pressed={k.mute}
+                variant={k.mute ? 'primary' : 'plain'}
+                onClick={() => update((q) => E.mapTrack(q, k.id, (x) => ({ ...x, mute: !x.mute })))}
+              >
                 {k.mute ? t('stems.muted') : t('mixer.mute')}
               </Button>
               <div className="flex-1">
-                <Slider label={t('mixer.volume')} value={k.volumeDb} min={-40} max={6} suffix=" dB" onChange={(volumeDb) => update((q) => E.mapTrack(q, k.id, (x) => ({ ...x, volumeDb })), `vol:${k.id}`)} />
+                <Slider
+                  label={t('mixer.volume')}
+                  value={k.volumeDb}
+                  min={-40}
+                  max={6}
+                  suffix=" dB"
+                  onChange={(volumeDb) =>
+                    update((q) => E.mapTrack(q, k.id, (x) => ({ ...x, volumeDb })), `vol:${k.id}`)
+                  }
+                />
               </div>
             </li>
           ))}
@@ -349,14 +446,21 @@ function Stems({ track }: { track?: Track }) {
 function Record({ projectId, own }: { projectId: string; own: Track[] }) {
   const t = useT()
   const s = useSettings()
-  const tracks = useStudio((x) => x.project!.tracks.filter((k) => k.kind === 'audio' && (k.role === 'guitar' || k.role === 'vocal')).map((k) => k.id).join())
+  const tracks = useStudio((x) =>
+    x
+      .project!.tracks.filter((k) => k.kind === 'audio' && (k.role === 'guitar' || k.role === 'vocal'))
+      .map((k) => k.id)
+      .join(),
+  )
   const project = useStudio((x) => x.project)!
   const file = useRef<HTMLInputElement>(null)
   const [target, setTarget] = useState(tracks.split(',')[0] ?? '')
   const list = project.tracks.filter((k) => tracks.split(',').includes(k.id))
   const arm = (id: string) => {
     setTarget(id)
-    useStudio.getState().update((q) => ({ ...q, tracks: q.tracks.map((k) => ({ ...k, armed: k.id === id })) }))
+    useStudio
+      .getState()
+      .update((q) => ({ ...q, tracks: q.tracks.map((k) => ({ ...k, armed: k.id === id })) }))
     useStudio.getState().set({ trackId: id })
   }
   return (
@@ -377,9 +481,18 @@ function Record({ projectId, own }: { projectId: string; own: Track[] }) {
           <li key={k.id} className="flex items-center gap-3 py-3">
             <span className="flex-1" dir="auto">
               {k.name}
-              <span className="block text-[13px] text-muted">{k.regions.length ? t('cover.hasTakes', { n: k.regions.length + k.takes.length }) : t('cover.noTakes')}</span>
+              <span className="block text-[13px] text-muted">
+                {k.regions.length
+                  ? t('cover.hasTakes', { n: k.regions.length + k.takes.length })
+                  : t('cover.noTakes')}
+              </span>
             </span>
-            <Button size="sm" aria-pressed={k.armed} variant={k.armed ? 'danger' : 'plain'} onClick={() => arm(k.id)}>
+            <Button
+              size="sm"
+              aria-pressed={k.armed}
+              variant={k.armed ? 'danger' : 'plain'}
+              onClick={() => arm(k.id)}
+            >
               <Mic className="size-4" />
               {k.armed ? t('cover.armed') : t('track.arm')}
             </Button>
@@ -406,7 +519,9 @@ function Record({ projectId, own }: { projectId: string; own: Track[] }) {
           if (x)
             importAudio(x, project.sampleRate)
               .then((a) => useStudio.getState().insertAsset(a, 0, target))
-              .catch((err: unknown) => toast(t(err instanceof ImportError ? `import.${err.code}` : 'import.unreadable'), 'error'))
+              .catch((err: unknown) =>
+                toast(t(err instanceof ImportError ? `import.${err.code}` : 'import.unreadable'), 'error'),
+              )
         }}
       />
     </div>
@@ -420,12 +535,17 @@ function Sync({ reference, own }: { reference?: Track; own: Track[] }) {
   const [res, setRes] = useState<Record<string, Alignment>>({})
   const [busy, setBusy] = useState('')
   const ref = reference?.regions[0]
-  const items: { track: Track; r: Region }[] = own.flatMap((track) => track.regions.filter((r) => r.assetId).map((r) => ({ track, r })))
+  const items: { track: Track; r: Region }[] = own.flatMap((track) =>
+    track.regions.filter((r) => r.assetId).map((r) => ({ track, r })),
+  )
   if (!ref?.assetId || !items.length) return <Empty title={t('sync.nothing')} body={t('sync.nothingBody')} />
   const measure = async (r: Region) => {
     setBusy(r.id)
     try {
-      const a = await runJob('align', { reference: { assetId: ref.assetId!, offset: ref.offset, duration: ref.duration }, other: { assetId: r.assetId!, offset: r.offset, duration: r.duration } })
+      const a = await runJob('align', {
+        reference: { assetId: ref.assetId!, offset: ref.offset, duration: ref.duration },
+        other: { assetId: r.assetId!, offset: r.offset, duration: r.duration },
+      })
       setRes((x) => ({ ...x, [r.id]: a }))
     } catch (e) {
       logError(e)
@@ -461,13 +581,38 @@ function Sync({ reference, own }: { reference?: Track; own: Track[] }) {
                 {busy === r.id ? t('sync.measuring') : t('sync.measure')}
               </Button>
               {a && (
-                <Button size="sm" variant="primary" disabled={Math.abs(move) < 1 || to + r.duration <= 0} onClick={() => update((p) => E.mapRegions(p, [r.id], (x) => (to >= 0 ? { ...x, start: to } : { ...x, start: 0, offset: x.offset - to, duration: x.duration + to })))}>
+                <Button
+                  size="sm"
+                  variant="primary"
+                  disabled={Math.abs(move) < 1 || to + r.duration <= 0}
+                  onClick={() =>
+                    update((p) =>
+                      E.mapRegions(p, [r.id], (x) =>
+                        to >= 0
+                          ? { ...x, start: to }
+                          : { ...x, start: 0, offset: x.offset - to, duration: x.duration + to },
+                      ),
+                    )
+                  }
+                >
                   {t('sync.accept')}
                 </Button>
               )}
               {a && a.confidence < 0.35 && <p className="w-full text-[13px] text-warn">{t('sync.low')}</p>}
               <div className="w-full max-w-sm">
-                <Slider label={t('sync.manual')} value={Math.round(r.start * 1000)} min={Math.max(0, Math.round(r.start * 1000) - 300)} max={Math.round(r.start * 1000) + 300} suffix=" ms" onChange={(v) => update((p) => E.mapRegions(p, [r.id], (x) => ({ ...x, start: v / 1000 })), `nudge:${r.id}`)} />
+                <Slider
+                  label={t('sync.manual')}
+                  value={Math.round(r.start * 1000)}
+                  min={Math.max(0, Math.round(r.start * 1000) - 300)}
+                  max={Math.round(r.start * 1000) + 300}
+                  suffix=" ms"
+                  onChange={(v) =>
+                    update(
+                      (p) => E.mapRegions(p, [r.id], (x) => ({ ...x, start: v / 1000 })),
+                      `nudge:${r.id}`,
+                    )
+                  }
+                />
               </div>
             </li>
           )
@@ -477,7 +622,17 @@ function Sync({ reference, own }: { reference?: Track; own: Track[] }) {
   )
 }
 
-function Check_({ project, mix, onMix, own }: { project: Project; mix: MixCheck | null; onMix: (m: MixCheck) => void; own: Track[] }) {
+function Check_({
+  project,
+  mix,
+  onMix,
+  own,
+}: {
+  project: Project
+  mix: MixCheck | null
+  onMix: (m: MixCheck) => void
+  own: Track[]
+}) {
   const t = useT()
   const { lang } = useFormat()
   const [busy, setBusy] = useState(false)
@@ -511,8 +666,21 @@ function Check_({ project, mix, onMix, own }: { project: Project; mix: MixCheck 
             disabled={busy || saved}
             onClick={() => {
               setBusy(true)
-              runJob('performance', { clip: { assetId: guitar.assetId!, offset: guitar.offset, duration: guitar.duration }, opts: { bpm: project.bpm } })
-                .then((report) => addSession({ exerciseId: null, title: project.name, bpm: Math.round(project.bpm), seconds: Math.round(guitar.duration), assetId: guitar.assetId!, report, sourceProjectId: project.id }))
+              runJob('performance', {
+                clip: { assetId: guitar.assetId!, offset: guitar.offset, duration: guitar.duration },
+                opts: { bpm: project.bpm },
+              })
+                .then((report) =>
+                  addSession({
+                    exerciseId: null,
+                    title: project.name,
+                    bpm: Math.round(project.bpm),
+                    seconds: Math.round(guitar.duration),
+                    assetId: guitar.assetId!,
+                    report,
+                    sourceProjectId: project.id,
+                  }),
+                )
                 .then(() => {
                   setSaved(true)
                   toast(t('check.assessed'))
@@ -586,7 +754,10 @@ export function MixNumbers({ mix }: { mix: MixCheck }) {
           <li key={b.id} className="grid grid-cols-[84px_1fr_52px] items-center gap-2 text-[13px]">
             <span className="text-muted">{t(`band.${b.id}`)}</span>
             <span className="h-2.5 rounded-sm bg-line/50">
-              <span className="block h-full rounded-sm bg-accent" style={{ width: `${Math.max(0, Math.min(100, 100 + b.db * 2.5))}%` }} />
+              <span
+                className="block h-full rounded-sm bg-accent"
+                style={{ width: `${Math.max(0, Math.min(100, 100 + b.db * 2.5))}%` }}
+              />
             </span>
             <span className="num text-end">{b.db.toFixed(1)} dB</span>
           </li>

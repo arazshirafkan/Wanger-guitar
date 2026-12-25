@@ -26,9 +26,23 @@ function useLivePitch(on: boolean, deviceId: string, onError: (e: InputError) =>
     void (async () => {
       try {
         if (!navigator.mediaDevices) throw new InputError('unsupported')
-        stream = await navigator.mediaDevices.getUserMedia({ audio: { ...(deviceId ? { deviceId } : {}), echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            ...(deviceId ? { deviceId } : {}),
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: false,
+          },
+        })
       } catch (e) {
-        if (!stop) err.current(e instanceof InputError ? e : new InputError(e instanceof DOMException && e.name === 'NotAllowedError' ? 'denied' : 'notFound'))
+        if (!stop)
+          err.current(
+            e instanceof InputError
+              ? e
+              : new InputError(
+                  e instanceof DOMException && e.name === 'NotAllowedError' ? 'denied' : 'notFound',
+                ),
+          )
         return
       }
       if (stop) {
@@ -81,7 +95,8 @@ export default function TunerPage() {
     setOn(false)
   })
   const midi = hz ? hzToMidi((hz * 440) / s.a4) : null
-  const target = midi === null ? null : tuning.reduce((a, b) => (Math.abs(b - midi) < Math.abs(a - midi) ? b : a))
+  const target =
+    midi === null ? null : tuning.reduce((a, b) => (Math.abs(b - midi) < Math.abs(a - midi) ? b : a))
   // far from every string: show the nearest note instead of a misleading string target
   const ref = midi === null ? null : Math.abs(target! - midi) > 3 ? Math.round(midi) : target!
   const cents = midi === null ? 0 : (midi - ref!) * 100
@@ -92,14 +107,35 @@ export default function TunerPage() {
         <section aria-label={t('tuner.title')}>
           <div className="panel px-5 py-7">
             <div className="flex min-h-32 flex-col items-center" aria-live="off">
-              <span className={cx('ltr text-6xl font-bold', ok ? 'text-accent' : 'text-text')}>{ref === null ? '–' : pcName(ref)}</span>
-              <span className="ltr num mt-2 text-sm text-muted">{midi === null ? (on ? t('tuner.waiting') : t('tuner.off')) : `${hz.toFixed(1)} Hz  ${cents >= 0 ? '+' : ''}${cents.toFixed(0)} cents`}</span>
+              <span className={cx('ltr text-6xl font-bold', ok ? 'text-accent' : 'text-text')}>
+                {ref === null ? '–' : pcName(ref)}
+              </span>
+              <span className="ltr num mt-2 text-sm text-muted">
+                {midi === null
+                  ? on
+                    ? t('tuner.waiting')
+                    : t('tuner.off')
+                  : `${hz.toFixed(1)} Hz  ${cents >= 0 ? '+' : ''}${cents.toFixed(0)} cents`}
+              </span>
             </div>
             <svg viewBox="0 0 400 46" className="mt-3 w-full" aria-hidden>
               {Array.from({ length: 21 }, (_, i) => (
-                <line key={i} x1={20 + i * 18} x2={20 + i * 18} y1={i % 5 ? 18 : 10} y2="30" stroke={i === 10 ? 'var(--accent)' : 'var(--muted)'} strokeWidth={i === 10 ? 3 : 1.4} />
+                <line
+                  key={i}
+                  x1={20 + i * 18}
+                  x2={20 + i * 18}
+                  y1={i % 5 ? 18 : 10}
+                  y2="30"
+                  stroke={i === 10 ? 'var(--accent)' : 'var(--muted)'}
+                  strokeWidth={i === 10 ? 3 : 1.4}
+                />
               ))}
-              {midi !== null && <path d={`M${200 + Math.max(-50, Math.min(50, cents)) * 3.6} 32l7 12h-14z`} fill={ok ? 'var(--accent)' : 'var(--warn)'} />}
+              {midi !== null && (
+                <path
+                  d={`M${200 + Math.max(-50, Math.min(50, cents)) * 3.6} 32l7 12h-14z`}
+                  fill={ok ? 'var(--accent)' : 'var(--warn)'}
+                />
+              )}
             </svg>
             <p className="min-h-6 text-center text-sm" role="status">
               {midi === null ? '' : ok ? t('tuner.inTune') : cents < 0 ? t('tuner.up') : t('tuner.down')}
@@ -117,7 +153,17 @@ export default function TunerPage() {
             </Button>
             <div className="flex gap-1" dir="ltr" role="group" aria-label={t('tuner.reference')}>
               {tuning.map((m, i) => (
-                <button key={i} type="button" onClick={() => playNotes([m])} className={cx('h-9 min-w-10 rounded-md border px-2 text-sm', ref === m && midi !== null ? 'border-accent text-accent' : 'border-line hover:border-muted')}>
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => playNotes([m])}
+                  className={cx(
+                    'h-9 min-w-10 rounded-md border px-2 text-sm',
+                    ref === m && midi !== null
+                      ? 'border-accent text-accent'
+                      : 'border-line hover:border-muted',
+                  )}
+                >
                   {noteName(m)}
                 </button>
               ))}
@@ -131,7 +177,14 @@ export default function TunerPage() {
           <div className="mt-5 flex flex-wrap items-end gap-4">
             <TuningPicker />
             <div className="w-44">
-              <Slider label={t('tuner.a4')} value={s.a4} min={430} max={450} suffix=" Hz" onChange={(a4) => s.set({ a4 })} />
+              <Slider
+                label={t('tuner.a4')}
+                value={s.a4}
+                min={430}
+                max={450}
+                suffix=" Hz"
+                onChange={(a4) => s.set({ a4 })}
+              />
             </div>
           </div>
         </section>
@@ -167,7 +220,13 @@ export function Metronome() {
       <div className="panel p-5">
         <div className="mb-3 flex justify-center gap-2.5" dir="ltr" aria-hidden>
           {Array.from({ length: beats }, (_, i) => (
-            <span key={i} className={cx('size-4 rounded-full border', beat === i ? (i === 0 ? 'border-warn bg-warn' : 'border-accent bg-accent') : 'border-line')} />
+            <span
+              key={i}
+              className={cx(
+                'size-4 rounded-full border',
+                beat === i ? (i === 0 ? 'border-warn bg-warn' : 'border-accent bg-accent') : 'border-line',
+              )}
+            />
           ))}
         </div>
         <div className="flex items-center justify-center gap-3" dir="ltr">

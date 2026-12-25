@@ -48,7 +48,13 @@ export function automationTargets(t: Track, tr: T): Target[] {
     ...t.effects.flatMap((e) =>
       (effectDef(e.type)?.params ?? [])
         .filter((p) => !p.options)
-        .map((p) => ({ id: `fx:${e.id}:${p.id}`, label: `${tr(`fx.${e.type}` as MsgKey)}: ${tr(`param.${p.id}` as MsgKey)}`, min: p.min, max: p.max, def: e.params[p.id] ?? p.def })),
+        .map((p) => ({
+          id: `fx:${e.id}:${p.id}`,
+          label: `${tr(`fx.${e.type}` as MsgKey)}: ${tr(`param.${p.id}` as MsgKey)}`,
+          min: p.min,
+          max: p.max,
+          def: e.params[p.id] ?? p.def,
+        })),
     ),
   ]
 }
@@ -64,11 +70,13 @@ export function useSelectedTrack(): Track | null {
 }
 
 /** Report a failed job; a cancelled one is not a failure. */
-export const jobFailed = (t: T) => (e: unknown): void => {
-  if (isAbort(e)) return
-  logError(e)
-  toast(t('job.failed'), 'error')
-}
+export const jobFailed =
+  (t: T) =>
+  (e: unknown): void => {
+    if (isAbort(e)) return
+    logError(e)
+    toast(t('job.failed'), 'error')
+  }
 
 export function useMedia(q: string): boolean {
   const [m, set] = useState(() => typeof matchMedia === 'function' && matchMedia(q).matches)

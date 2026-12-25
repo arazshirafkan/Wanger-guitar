@@ -1,3 +1,4 @@
+import { Biquad } from './biquad'
 import { getFFT, nextPow2 } from './fft'
 import { hzToMidi, median } from './util'
 
@@ -96,6 +97,12 @@ export class Yin {
           m = d[lag]!
           best = lag
         }
+      // noise lowers every multiple of the period about equally: prefer the shortest of the near-equal dips
+      for (let lag = minLag + 1; lag < best; lag++)
+        if (d[lag]! <= m * 1.25 + 0.02 && d[lag]! <= d[lag - 1]! && d[lag]! <= d[lag + 1]!) {
+          best = lag
+          break
+        }
     }
     const a = d[best - 1]!
     const b = d[best]!
@@ -114,6 +121,9 @@ export function trackPitch(x: Float32Array, sampleRate: number, opts: PitchOptio
   const hop = opts.hop ?? Math.round(sampleRate * 0.005)
   const yin = new Yin(sampleRate, opts.minHz ?? 70, opts.maxHz ?? 1200, opts.threshold ?? 0.15)
   const frames: PitchFrame[] = []
+  // hiss above the fundamentals only disturbs the estimate
+  const y = x.slice()
+  for (const q of [0.5412, 1.3066]) new Biquad().set('lowpass', 2500, sampleRate, q).process(y)
   let loudest = 0
   for (let c = 0; c < x.length; c += hop) {
     const start = c - (yin.window >> 1)
@@ -123,7 +133,7 @@ export function trackPitch(x: Float32Array, sampleRate: number, opts: PitchOptio
     for (let i = from; i < to; i++) e += x[i]! * x[i]!
     const level = Math.sqrt(e / Math.max(1, to - from))
     loudest = Math.max(loudest, level)
-    const r = level < 1e-4 ? { hz: 0, confidence: 0 } : yin.detect(x, start)
+    const r = level < 1e-4 ? { hz: 0, confidence: 0 } : yin.detect(y, start)
     frames.push({ time: c / sampleRate, hz: r.hz, confidence: r.confidence, rms: level })
   }
   const gate = Math.max(3e-4, loudest * 0.01)

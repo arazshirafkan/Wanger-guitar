@@ -18,9 +18,16 @@ export function translate(lang: Lang, key: MsgKey, vars?: Vars): string {
   const s: string = messages[key][COLUMN[lang]]
   if (!vars) return s
   // {n|track|tracks} picks a word by count; {n} inserts the value
-  return s.replace(/\{(\w+)\|([^|}]*)\|([^}]*)\}/g, (_, k: string, one: string, many: string) => (vars[k] === 1 ? one : many)).replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? (typeof vars[k] === 'number' ? formatNumber(lang, vars[k]) : String(vars[k])) : m))
+  return s
+    .replace(/\{(\w+)\|([^|}]*)\|([^}]*)\}/g, (_, k: string, one: string, many: string) =>
+      vars[k] === 1 ? one : many,
+    )
+    .replace(/\{(\w+)\}/g, (m, k: string) =>
+      k in vars ? (typeof vars[k] === 'number' ? formatNumber(lang, vars[k]) : String(vars[k])) : m,
+    )
 }
-export const formatNumber = (lang: Lang, n: number, digits = 1): string => new Intl.NumberFormat(lang === 'fa' ? 'fa-IR' : 'en', { maximumFractionDigits: digits }).format(n)
+export const formatNumber = (lang: Lang, n: number, digits = 1): string =>
+  new Intl.NumberFormat(lang === 'fa' ? 'fa-IR' : 'en', { maximumFractionDigits: digits }).format(n)
 
 export function useT(): T {
   const lang = useSettings((s) => s.lang)
@@ -47,4 +54,5 @@ export function useFormat() {
 /** Tempo that keeps its order inside right-to-left text. */
 export const bpmText = (n: number): string => `\u2066${n} BPM\u2069`
 /** m:ss for lists and players. */
-export const clock = (s: number): string => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`
+export const clock = (s: number): string =>
+  `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`

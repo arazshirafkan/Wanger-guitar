@@ -42,7 +42,9 @@ export function SongFacts({ a }: { a: SongAnalysis }) {
           <div key={k}>
             <dt className="text-[13px] text-muted">{k}</dt>
             <dd className="text-lg font-semibold">{v}</dd>
-            {c !== null && <dd className="text-xs text-muted">{t('song.confidence', { n: Math.round(c * 100) })}</dd>}
+            {c !== null && (
+              <dd className="text-xs text-muted">{t('song.confidence', { n: Math.round(c * 100) })}</dd>
+            )}
           </div>
         ))}
         <div className="self-end">
@@ -51,19 +53,29 @@ export function SongFacts({ a }: { a: SongAnalysis }) {
       </dl>
       {a.tempo.candidates.length > 1 && (
         <p className="mt-2 text-[13px] text-muted">
-          {t('song.tempoAlt')} <bdi className="ltr num">{a.tempo.candidates.map((c) => c.toFixed(0)).join(' / ')} BPM</bdi>
+          {t('song.tempoAlt')}{' '}
+          <bdi className="ltr num">{a.tempo.candidates.map((c) => c.toFixed(0)).join(' / ')} BPM</bdi>
         </p>
       )}
       {a.key.confidence < 0.4 && a.key.alternatives[0] && (
         <p className="mt-1 text-[13px] text-muted">
-          {t('song.keyAlt')} <bdi>{pcName(a.key.alternatives[0].root, flats)}</bdi> {t(`song.${a.key.alternatives[0].mode}`)}
+          {t('song.keyAlt')} <bdi>{pcName(a.key.alternatives[0].root, flats)}</bdi>{' '}
+          {t(`song.${a.key.alternatives[0].mode}`)}
         </p>
       )}
     </div>
   )
 }
 
-export function ChordLane({ a, position, onSeek }: { a: SongAnalysis; position: number; onSeek: (t: number) => void }) {
+export function ChordLane({
+  a,
+  position,
+  onSeek,
+}: {
+  a: SongAnalysis
+  position: number
+  onSeek: (t: number) => void
+}) {
   const t = useT()
   const flats = prefersFlats(a.key.root, a.key.mode === 'minor')
   if (!a.chords.length) return <p className="text-sm text-muted">{t('song.noChords')}</p>
@@ -73,7 +85,16 @@ export function ChordLane({ a, position, onSeek }: { a: SongAnalysis; position: 
         const on = position >= c.start && position < c.end
         return (
           <li key={i}>
-            <button type="button" aria-current={on || undefined} onClick={() => onSeek(c.start)} className={cx('rounded-md border px-2.5 py-1 text-start', on ? 'border-accent bg-accent text-accent-ink' : 'border-line bg-surface hover:border-muted')} style={{ minWidth: Math.min(150, 40 + (c.end - c.start) * 12) }}>
+            <button
+              type="button"
+              aria-current={on || undefined}
+              onClick={() => onSeek(c.start)}
+              className={cx(
+                'rounded-md border px-2.5 py-1 text-start',
+                on ? 'border-accent bg-accent text-accent-ink' : 'border-line bg-surface hover:border-muted',
+              )}
+              style={{ minWidth: Math.min(150, 40 + (c.end - c.start) * 12) }}
+            >
               <span className="block text-sm font-semibold">{chordName(c, flats)}</span>
               <span className={cx('num block text-[11px]', !on && 'text-muted')}>
                 {romanNumeral(c, a.key.root)} · {clock(c.start)}
@@ -86,7 +107,15 @@ export function ChordLane({ a, position, onSeek }: { a: SongAnalysis; position: 
   )
 }
 
-export function SectionList({ a, onPick, action }: { a: SongAnalysis; onPick: (s: { start: number; end: number }) => void; action: string }) {
+export function SectionList({
+  a,
+  onPick,
+  action,
+}: {
+  a: SongAnalysis
+  onPick: (s: { start: number; end: number }) => void
+  action: string
+}) {
   const t = useT()
   const row = (label: React.ReactNode, s: { start: number; end: number }, i: number) => (
     <li key={i} className="flex items-center gap-3 py-2 text-sm">
@@ -102,10 +131,22 @@ export function SectionList({ a, onPick, action }: { a: SongAnalysis; onPick: (s
   return (
     <div className="grid gap-x-10 md:grid-cols-2">
       <Section title={t('song.sections')} aside={t('song.sectionsHint')}>
-        {a.sections.length > 1 ? <ul className="divide-y divide-line">{a.sections.map((s, i) => row(<strong>{t('song.part', { l: s.label })}</strong>, s, i))}</ul> : <p className="text-sm text-muted">{t('song.noSections')}</p>}
+        {a.sections.length > 1 ? (
+          <ul className="divide-y divide-line">
+            {a.sections.map((s, i) => row(<strong>{t('song.part', { l: s.label })}</strong>, s, i))}
+          </ul>
+        ) : (
+          <p className="text-sm text-muted">{t('song.noSections')}</p>
+        )}
       </Section>
       <Section title={t('song.difficult')} aside={t('song.difficultHint')}>
-        {a.difficult.length ? <ul className="divide-y divide-line">{a.difficult.map((s, i) => row(t('song.density', { n: s.density }), s, i))}</ul> : <p className="text-sm text-muted">{t('song.noDifficult')}</p>}
+        {a.difficult.length ? (
+          <ul className="divide-y divide-line">
+            {a.difficult.map((s, i) => row(t('song.density', { n: s.density }), s, i))}
+          </ul>
+        ) : (
+          <p className="text-sm text-muted">{t('song.noDifficult')}</p>
+        )}
       </Section>
     </div>
   )

@@ -13,8 +13,14 @@ export default defineConfig({
   use: { ...devices['Desktop Chrome'], baseURL: 'http://localhost:8123' },
   webServer: {
     cwd: '../api',
-    command: 'uv run --no-sync alembic upgrade head && uv run --no-sync uvicorn --factory wanger.main:create_app --port 8123',
+    command:
+      'uv run --no-sync alembic upgrade head && uv run --no-sync uvicorn --factory wanger.main:create_app --port 8123',
     url: 'http://localhost:8123/api/health',
-    env: { WANGER_DATABASE_URL: `sqlite:///${data}/t.db`, WANGER_STORAGE_DIR: `${data}/files`, WANGER_WEB_DIR: '../web/dist', WANGER_SECURE_COOKIES: 'false' },
+    env: {
+      WANGER_DATABASE_URL: `sqlite:///${data}/t.db`,
+      WANGER_STORAGE_DIR: `${data}/files`,
+      WANGER_WEB_DIR: '../web/dist',
+      WANGER_SECURE_COOKIES: 'false',
+    },
   },
 })

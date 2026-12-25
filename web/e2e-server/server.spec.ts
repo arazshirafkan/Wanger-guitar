@@ -55,7 +55,19 @@ test('upload, share, edit on another device, conflict and delete', async ({ brow
 test('community preset is published by one player and installed by another', async ({ browser }) => {
   const a = await user(browser, 'cat@example.com')
   await a.page.goto('/presets')
-  await a.page.locator('input[type=file]').setInputFiles({ name: 'p.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ name: 'Porch Light', target: 'guitar', effects: [{ type: 'reverb', params: { mix: 30 } }] })) })
+  await a.page
+    .locator('input[type=file]')
+    .setInputFiles({
+      name: 'p.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(
+        JSON.stringify({
+          name: 'Porch Light',
+          target: 'guitar',
+          effects: [{ type: 'reverb', params: { mix: 30 } }],
+        }),
+      ),
+    })
   await a.page.getByRole('button', { name: 'Publish' }).click()
   await expect(a.page.getByText(/^Published/)).toBeVisible()
   const b = await user(browser, 'dan@example.com')

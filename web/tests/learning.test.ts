@@ -1,11 +1,25 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { EXERCISES, exerciseBeats, exerciseById, expectedNotes, parseTab, tuningFor } from '@/content/exercises'
+import {
+  EXERCISES,
+  exerciseBeats,
+  exerciseById,
+  expectedNotes,
+  parseTab,
+  tuningFor,
+} from '@/content/exercises'
 import { LESSONS, PATHS } from '@/content/lessons'
 import { BUILTIN_PRESETS, GUITAR_CATEGORIES, VOCAL_CATEGORIES } from '@/content/presets'
 import type { PerformanceReport } from '@/dsp/performance'
 import { EFFECTS } from '@/engine/effects'
 import type { AssistantContext } from '@/lib/assistant'
-import { answerLocally, askModel, AssistantError, describeContext, findChords, guessKey } from '@/lib/assistant'
+import {
+  answerLocally,
+  askModel,
+  AssistantError,
+  describeContext,
+  findChords,
+  guessKey,
+} from '@/lib/assistant'
 import type { Evidence, PracticeSession } from '@/lib/db'
 import { dailyPlan, evidenceFrom, nextTempo, practiceStats, skillState } from '@/lib/dna'
 import { makeQuestion } from '@/lib/quiz'
@@ -18,9 +32,33 @@ const DAY = 86_400_000
 
 describe('theory', () => {
   it('builds diatonic chords', () => {
-    expect(T.diatonicChords(7, 'major').map((c) => T.chordName(c))).toEqual(['G', 'Am', 'Bm', 'C', 'D', 'Em', 'F#dim'])
-    expect(T.diatonicChords(0, 'major', true).map((c) => T.chordName(c))).toEqual(['Cmaj7', 'Dm7', 'Em7', 'Fmaj7', 'G7', 'Am7', 'Bm7b5'])
-    expect(T.diatonicChords(9, 'minor').map((c) => c.roman)).toEqual(['i', 'ii°', 'III', 'iv', 'v', 'VI', 'VII'])
+    expect(T.diatonicChords(7, 'major').map((c) => T.chordName(c))).toEqual([
+      'G',
+      'Am',
+      'Bm',
+      'C',
+      'D',
+      'Em',
+      'F#dim',
+    ])
+    expect(T.diatonicChords(0, 'major', true).map((c) => T.chordName(c))).toEqual([
+      'Cmaj7',
+      'Dm7',
+      'Em7',
+      'Fmaj7',
+      'G7',
+      'Am7',
+      'Bm7b5',
+    ])
+    expect(T.diatonicChords(9, 'minor').map((c) => c.roman)).toEqual([
+      'i',
+      'ii°',
+      'III',
+      'iv',
+      'v',
+      'VI',
+      'VII',
+    ])
   })
   it('every voicing contains exactly the chord tones with the root in the bass', () => {
     for (const c of T.CHORDS)
@@ -50,7 +88,12 @@ describe('content', () => {
     for (const e of EXERCISES) {
       const n = parseTab(e)
       expect(n.length, e.id).toBeGreaterThan(2)
-      for (const x of n) for (const p of x.notes) expect(p.string >= 0 && p.string < tuningFor(e).length && p.fret >= 0 && p.fret <= 15, `${e.id} ${JSON.stringify(p)}`).toBe(true)
+      for (const x of n)
+        for (const p of x.notes)
+          expect(
+            p.string >= 0 && p.string < tuningFor(e).length && p.fret >= 0 && p.fret <= 15,
+            `${e.id} ${JSON.stringify(p)}`,
+          ).toBe(true)
       expect(Math.abs(exerciseBeats(e) - Math.round(exerciseBeats(e))), e.id).toBeLessThan(1e-6)
       expect(e.target).toBeGreaterThan(e.bpm)
     }
@@ -66,12 +109,19 @@ describe('content', () => {
     for (const p of PATHS) expect(LESSONS.filter((l) => l.path === p.id).length).toBeGreaterThanOrEqual(3)
   })
   it('presets use existing effects and parameters inside their range', () => {
-    for (const c of [...GUITAR_CATEGORIES, ...VOCAL_CATEGORIES]) expect(BUILTIN_PRESETS.some((p) => p.category === c), c).toBe(true)
+    for (const c of [...GUITAR_CATEGORIES, ...VOCAL_CATEGORIES])
+      expect(
+        BUILTIN_PRESETS.some((p) => p.category === c),
+        c,
+      ).toBe(true)
     for (const p of BUILTIN_PRESETS)
       for (const e of p.effects) {
         const d = EFFECTS.find((f) => f.type === e.type)!
         expect(Object.keys(e.params).sort(), p.name).toEqual(d.params.map((s) => s.id).sort())
-        for (const s of d.params) expect(e.params[s.id]! >= s.min && e.params[s.id]! <= s.max, `${p.name} ${e.type}.${s.id}`).toBe(true)
+        for (const s of d.params)
+          expect(e.params[s.id]! >= s.min && e.params[s.id]! <= s.max, `${p.name} ${e.type}.${s.id}`).toBe(
+            true,
+          )
       }
   })
   it('quiz questions always contain one correct, unique option', () => {
@@ -85,8 +135,24 @@ describe('content', () => {
   })
 })
 
-const ev = (skill: Evidence['skill'], score: number, daysAgo: number, now: number): Evidence => ({ id: `${skill}${score}${daysAgo}`, skill, score, weight: 1, at: now - daysAgo * DAY, source: 't', provenance: 'measured' })
-const ses = (exerciseId: string, bpm: number, overall: number, at: number): PracticeSession => ({ id: `${at}`, exerciseId, title: '', at, seconds: 300, bpm, overall })
+const ev = (skill: Evidence['skill'], score: number, daysAgo: number, now: number): Evidence => ({
+  id: `${skill}${score}${daysAgo}`,
+  skill,
+  score,
+  weight: 1,
+  at: now - daysAgo * DAY,
+  source: 't',
+  provenance: 'measured',
+})
+const ses = (exerciseId: string, bpm: number, overall: number, at: number): PracticeSession => ({
+  id: `${at}`,
+  exerciseId,
+  title: '',
+  at,
+  seconds: 300,
+  bpm,
+  overall,
+})
 
 describe('Guitar DNA', () => {
   const now = Date.now()
@@ -109,19 +175,39 @@ describe('Guitar DNA', () => {
     expect(nextTempo(e, [ses(e.id, 80, 72, 1)]).reason).toBe('hold')
   })
   it('plans around the weakest skill and respects time and instrument', () => {
-    const evidence = [...Array(5)].flatMap((_, i) => [ev('chords', 35, i, now), ev('timing', 90, i, now), ev('rhythm', 90, i, now)])
-    const plan = dailyPlan({ evidence, sessions: [], goals: [], level: 2, instrument: 'acoustic', minutes: 30 })
+    const evidence = [...Array(5)].flatMap((_, i) => [
+      ev('chords', 35, i, now),
+      ev('timing', 90, i, now),
+      ev('rhythm', 90, i, now),
+    ])
+    const plan = dailyPlan({
+      evidence,
+      sessions: [],
+      goals: [],
+      level: 2,
+      instrument: 'acoustic',
+      minutes: 30,
+    })
     expect(plan.some((p) => p.skill === 'chords' && p.reason === 'weak')).toBe(true)
     expect(plan.reduce((a, p) => a + p.minutes, 0)).toBeLessThanOrEqual(32)
-    for (const p of plan) if (p.exerciseId) expect(exerciseById(p.exerciseId)!.instruments).toContain('acoustic')
+    for (const p of plan)
+      if (p.exerciseId) expect(exerciseById(p.exerciseId)!.instruments).toContain('acoustic')
     expect(new Set(plan.map((p) => p.exerciseId ?? p.quiz)).size).toBe(plan.length)
   })
   it('advises rest', () => {
     expect(practiceStats([{ ...ses('x', 1, 1, now), seconds: 4000 }], now).rest).toBe('break')
-    expect(practiceStats([...Array(8)].map((_, i) => ({ ...ses('x', 1, 1, now - i * DAY), seconds: i ? 2400 : 600 })), now)).toMatchObject({ streak: 8, rest: 'dayOff' })
+    expect(
+      practiceStats(
+        [...Array(8)].map((_, i) => ({ ...ses('x', 1, 1, now - i * DAY), seconds: i ? 2400 : 600 })),
+        now,
+      ),
+    ).toMatchObject({ streak: 8, rest: 'dayOff' })
   })
   it('creates evidence only from metrics that exist', () => {
-    const r = { usable: true, metrics: { timingError: { value: 10, unit: 'ms', score: 97, provenance: 'measured', confidence: 1 } } } as unknown as PerformanceReport
+    const r = {
+      usable: true,
+      metrics: { timingError: { value: 10, unit: 'ms', score: 97, provenance: 'measured', confidence: 1 } },
+    } as unknown as PerformanceReport
     const e = evidenceFrom(r, 'x', exerciseById('am-pentatonic'), 100)
     expect(e.find((q) => q.skill === 'timing')!.score).toBe(97)
     expect(e.find((q) => q.skill === 'pitch')).toBeUndefined()
@@ -142,10 +228,15 @@ describe('assistant', () => {
     expect(answerLocally('Explain G D Em C', ctx).text).toContain('G major')
     expect(answerLocally('what is A dorian', ctx).text).toContain('A B C D E F# G')
     expect(answerLocally('گام A دورین چیست؟', { ...ctx, lang: 'fa' }).text).toContain('F#')
-    expect(answerLocally('suggest a tone for blues', ctx).actions[0]).toMatchObject({ presetId: 'builtin:blues' })
+    expect(answerLocally('suggest a tone for blues', ctx).actions[0]).toMatchObject({
+      presetId: 'builtin:blues',
+    })
   })
   it('asks for a measurement instead of guessing about a mix', () => {
-    const a = answerLocally('Why does my recording sound muddy?', { ...ctx, project: { id: 'p', name: 'secret', bpm: 100, key: null, tracks: [] } })
+    const a = answerLocally('Why does my recording sound muddy?', {
+      ...ctx,
+      project: { id: 'p', name: 'secret', bpm: 100, key: null, tracks: [] },
+    })
     expect(a.actions[0]!.type).toBe('analyzeMix')
   })
   it('never contacts a model without consent or past the daily limit, and shares no names', async () => {
@@ -153,12 +244,30 @@ describe('assistant', () => {
     vi.stubGlobal('fetch', f)
     const h = [{ role: 'user' as const, content: 'hi' }]
     await expect(askModel(DEFAULTS.ai, h, ctx, 0)).rejects.toMatchObject({ code: 'consent' })
-    await expect(askModel({ ...DEFAULTS.ai, consent: true, dailyLimit: 3 }, h, ctx, 3)).rejects.toBeInstanceOf(AssistantError)
+    await expect(
+      askModel({ ...DEFAULTS.ai, consent: true, dailyLimit: 3 }, h, ctx, 3),
+    ).rejects.toBeInstanceOf(AssistantError)
     expect(f).not.toHaveBeenCalled()
-    expect(describeContext({ ...ctx, project: { id: 'p', name: 'secret', bpm: 100, key: null, tracks: [{ name: 'private name', role: 'guitar', effects: [] }] } })).not.toMatch(/secret|private/)
+    expect(
+      describeContext({
+        ...ctx,
+        project: {
+          id: 'p',
+          name: 'secret',
+          bpm: 100,
+          key: null,
+          tracks: [{ name: 'private name', role: 'guitar', effects: [] }],
+        },
+      }),
+    ).not.toMatch(/secret|private/)
   })
   it('uses a compatible endpoint when allowed', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ choices: [{ message: { content: 'ok' } }] }))))
-    expect(await askModel({ ...DEFAULTS.ai, consent: true }, [{ role: 'user', content: 'hi' }], ctx, 0)).toMatchObject({ text: 'ok', basis: 'model' })
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(JSON.stringify({ choices: [{ message: { content: 'ok' } }] }))),
+    )
+    expect(
+      await askModel({ ...DEFAULTS.ai, consent: true }, [{ role: 'user', content: 'hi' }], ctx, 0),
+    ).toMatchObject({ text: 'ok', basis: 'model' })
   })
 })

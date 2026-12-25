@@ -48,7 +48,11 @@ interface Studio {
 
   open: (id: string) => Promise<'ok' | 'missing'>
   close: () => Promise<void>
-  set: (p: Partial<Pick<Studio, 'selected' | 'range' | 'trackId' | 'zoom' | 'snap' | 'panel' | 'countIn' | 'automation'>>) => void
+  set: (
+    p: Partial<
+      Pick<Studio, 'selected' | 'range' | 'trackId' | 'zoom' | 'snap' | 'panel' | 'countIn' | 'automation'>
+    >,
+  ) => void
   update: (fn: (p: Project) => Project, coalesce?: string) => void
   undo: () => void
   redo: () => void
@@ -136,7 +140,20 @@ export const useStudio = create<Studio>((set, get) => {
       release = null
       const locked = !(await lockProject(id))
       const first = p.tracks.find((t) => t.kind !== 'bus')
-      set({ project: p, past: [], future: [], selected: new Set(), range: null, trackId: first?.id ?? null, playing: false, recording: false, save: 'saved', locked, missing: [], automation: {} })
+      set({
+        project: p,
+        past: [],
+        future: [],
+        selected: new Set(),
+        range: null,
+        trackId: first?.id ?? null,
+        playing: false,
+        recording: false,
+        save: 'saved',
+        locked,
+        missing: [],
+        automation: {},
+      })
       movePlayhead(0)
       if (host.ctx) host.releaseAssets(p)
       queuePush()
@@ -169,7 +186,8 @@ export const useStudio = create<Studio>((set, get) => {
       if (next === cur) return
       const now = Date.now()
       // a drag or a held key becomes one undo step
-      const merge = !!coalesce && lastEdit.key === coalesce && (coalesce.startsWith('drag:') || now - lastEdit.at < 900)
+      const merge =
+        !!coalesce && lastEdit.key === coalesce && (coalesce.startsWith('drag:') || now - lastEdit.at < 900)
       lastEdit = { key: coalesce ?? '', at: now }
       if (!merge) set((s) => ({ past: [...s.past.slice(-HISTORY + 1), cur] }))
       set({ future: [] })
@@ -243,7 +261,9 @@ export const useStudio = create<Studio>((set, get) => {
         return
       }
       const p = st.project
-      const track = p?.tracks.find((t) => t.armed && t.kind === 'audio') ?? p?.tracks.find((t) => t.id === st.trackId && t.kind === 'audio')
+      const track =
+        p?.tracks.find((t) => t.armed && t.kind === 'audio') ??
+        p?.tracks.find((t) => t.id === st.trackId && t.kind === 'audio')
       if (!p || !track || st.locked) throw new Error('no-track')
       const s = useSettings.getState()
       await host.start(p.sampleRate, s.outputId || undefined)
@@ -252,7 +272,13 @@ export const useStudio = create<Studio>((set, get) => {
       if (!host.input) await host.openInput({ deviceId: s.inputId || undefined, mode: s.inputMode })
       const from = playhead.time
       const n = track.regions.length + track.takes.length + 1
-      host.startRecording({ name: `${track.name} ${take} ${n}`, from, mode: s.inputMode, projectId: p.id, trackId: track.id })
+      host.startRecording({
+        name: `${track.name} ${take} ${n}`,
+        from,
+        mode: s.inputMode,
+        projectId: p.id,
+        trackId: track.id,
+      })
       pendingTrack = track.id
       const bar = (60 / p.bpm) * p.timeSignature[0] * (4 / p.timeSignature[1])
       // the engine counts in with clicks at negative positions, so it only applies from the start of the timeline
@@ -291,8 +317,18 @@ export const useStudio = create<Studio>((set, get) => {
     },
 
     insertAsset(a, at, trackId, extra) {
-      const r = makeRegion({ start: at, duration: a.length / a.sampleRate, assetId: a.id, name: a.name, ...extra })
-      edit((p) => E.mapTrack(p, trackId, (t) => ({ ...t, regions: [...t.regions, r] })), { selected: new Set([r.id]), trackId, range: null })
+      const r = makeRegion({
+        start: at,
+        duration: a.length / a.sampleRate,
+        assetId: a.id,
+        name: a.name,
+        ...extra,
+      })
+      edit((p) => E.mapTrack(p, trackId, (t) => ({ ...t, regions: [...t.regions, r] })), {
+        selected: new Set([r.id]),
+        trackId,
+        range: null,
+      })
       return r.id
     },
 
@@ -301,7 +337,11 @@ export const useStudio = create<Studio>((set, get) => {
       const ac = new AbortController()
       set((s) => ({ jobs: [...s.jobs, { id, label, progress: 0, cancel: () => ac.abort() }] }))
       try {
-        return await runJob(op, args, { signal: ac.signal, onProgress: (progress) => set((s) => ({ jobs: s.jobs.map((j) => (j.id === id ? { ...j, progress } : j)) })) })
+        return await runJob(op, args, {
+          signal: ac.signal,
+          onProgress: (progress) =>
+            set((s) => ({ jobs: s.jobs.map((j) => (j.id === id ? { ...j, progress } : j)) })),
+        })
       } finally {
         set((s) => ({ jobs: s.jobs.filter((j) => j.id !== id) }))
       }
@@ -318,7 +358,13 @@ async function placeRecording(asset: AssetMeta, at: number, trackId: string, tak
   const start = at - latency
   const offset = Math.max(0, -start)
   if (total - offset < 0.02) return
-  const r = makeRegion({ start: Math.max(0, start), offset, duration: total - offset, assetId: asset.id, name: asset.name || take })
+  const r = makeRegion({
+    start: Math.max(0, start),
+    offset,
+    duration: total - offset,
+    assetId: asset.id,
+    name: asset.name || take,
+  })
   useStudio.getState().update((p) => E.mapTrack(p, trackId, (t) => E.addRecording(t, r)))
   useStudio.getState().set({ selected: new Set([r.id]) })
 }
@@ -356,7 +402,14 @@ host.onMeters((m) => {
   const s = useStudio.getState()
   if (s.project && s.playing) movePlayhead(m.position)
   // stop by itself at the end of the material unless recording, looping or running the click
-  if (s.playing && !s.recording && s.project && !s.project.loop.enabled && !s.project.metronome && m.position > projectEnd(s.project) + 2) {
+  if (
+    s.playing &&
+    !s.recording &&
+    s.project &&
+    !s.project.loop.enabled &&
+    !s.project.metronome &&
+    m.position > projectEnd(s.project) + 2
+  ) {
     s.stop()
     s.seek(0)
   }

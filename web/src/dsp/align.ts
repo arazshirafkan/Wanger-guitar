@@ -70,7 +70,7 @@ export function crossCorrelationPeak(x: Float32Array, ref: Float32Array): { lag:
   let top = 0
   let lag = 0
   let sum = 0
-  const last = Math.max(1, x.length - ref.length)
+  const last = Math.max(1, x.length - ref.length + 1)
   for (let i = 0; i < last; i++) {
     const v = Math.abs(ar[i]!)
     sum += v

@@ -22,7 +22,11 @@ test('song explorer finds key, tempo and chords', async ({ page }) => {
   await expect(page.getByText('C major')).toBeVisible({ timeout: 30_000 })
   await expect(page.getByText(/\b(120|60|240) BPM/).first()).toBeVisible()
   const chords = await page.getByRole('list', { name: 'Chords' }).getByRole('button').allInnerTexts()
-  for (const c of ['C', 'G', 'Am', 'F']) expect(chords.some((x) => x.startsWith(`${c}\n`)), `${c} in ${chords.join()}`).toBe(true)
+  for (const c of ['C', 'G', 'Am', 'F'])
+    expect(
+      chords.some((x) => x.startsWith(`${c}\n`)),
+      `${c} in ${chords.join()}`,
+    ).toBe(true)
   expect(errors).toEqual([])
 })
 
@@ -31,7 +35,8 @@ test('cover: analyse, split, line up on approval, check', async ({ page }) => {
   const errors = await ready(page)
   await page.goto('/cover')
   await page.locator('input[type=file]').setInputFiles(file('song.wav'))
-  const step = (n: string) => page.getByRole('navigation', { name: 'Cover steps' }).getByRole('button', { name: n }).click()
+  const step = (n: string) =>
+    page.getByRole('navigation', { name: 'Cover steps' }).getByRole('button', { name: n }).click()
   await page.getByRole('button', { name: 'Analyse song' }).click()
   await page.getByRole('button', { name: /Use this tempo/ }).click({ timeout: 30_000 })
   await step('Backing')

@@ -48,7 +48,9 @@ export default function StudioHome() {
         <>
           {last && (
             <Button variant="primary" onClick={() => open(last.id)}>
-              {t('studio.continue', { name: last.name.length > 24 ? `${last.name.slice(0, 24)}…` : last.name })}
+              {t('studio.continue', {
+                name: last.name.length > 24 ? `${last.name.slice(0, 24)}…` : last.name,
+              })}
             </Button>
           )}
           <Button variant={last ? 'plain' : 'primary'} onClick={() => make('custom')}>
@@ -78,25 +80,40 @@ export default function StudioHome() {
             importAudio(x, s.sampleRate)
               .then((a) => projectFromAsset(a, 'practice', t, a.name, 'guitar'))
               .then(open)
-              .catch((err: unknown) => toast(t(err instanceof ImportError ? `import.${err.code}` : 'import.unreadable'), 'error'))
+              .catch((err: unknown) =>
+                toast(t(err instanceof ImportError ? `import.${err.code}` : 'import.unreadable'), 'error'),
+              )
         }}
       />
       <div className="grid gap-x-10 lg:grid-cols-[1.5fr_1fr]">
         <div>
-          <Section title={t('home.recentProjects')} aside={<Link to="/projects" className="text-accent">{t('home.seeAll')}</Link>}>
+          <Section
+            title={t('home.recentProjects')}
+            aside={
+              <Link to="/projects" className="text-accent">
+                {t('home.seeAll')}
+              </Link>
+            }
+          >
             {projects && !projects.length ? (
               <Empty title={t('home.noProjects')} body={t('studio.firstProject')} />
             ) : (
               <ul className="divide-y divide-line">
                 {projects?.slice(0, 6).map((p) => (
                   <li key={p.id}>
-                    <Link to={`/studio/${p.id}`} className="grid grid-cols-[1fr_auto] items-center gap-3 py-2.5 hover:text-accent">
+                    <Link
+                      to={`/studio/${p.id}`}
+                      className="grid grid-cols-[1fr_auto] items-center gap-3 py-2.5 hover:text-accent"
+                    >
                       <span className="min-w-0">
                         <span className="block truncate" dir="auto">
                           {p.name}
                         </span>
                         <span className="text-[13px] text-muted">
-                          {t('timeline.tracks', { n: p.tracks.length })} · <bdi className="ltr num">{p.bpm} BPM · {clock(projectEnd(p))}</bdi>
+                          {t('timeline.tracks', { n: p.tracks.length })} ·{' '}
+                          <bdi className="ltr num">
+                            {p.bpm} BPM · {clock(projectEnd(p))}
+                          </bdi>
                         </span>
                       </span>
                       <span className="text-[13px] text-muted">{f.date(p.updatedAt)}</span>
@@ -110,7 +127,11 @@ export default function StudioHome() {
             <ul className="grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2">
               {TEMPLATES.map((x) => (
                 <li key={x} className="bg-surface">
-                  <button type="button" onClick={() => make(x)} className="h-full w-full px-4 py-3 text-start hover:bg-raised">
+                  <button
+                    type="button"
+                    onClick={() => make(x)}
+                    className="h-full w-full px-4 py-3 text-start hover:bg-raised"
+                  >
                     <span className="font-medium">{t(`template.${x}`)}</span>
                     <span className="block text-[13px] text-muted">{t(`template.${x}.hint`)}</span>
                   </button>
@@ -123,7 +144,11 @@ export default function StudioHome() {
           <DeviceStatus />
           <Section title={t('studio.storage')}>
             <Progress value={store.quota ? store.used / store.quota : 0} label={t('studio.storage')} />
-            <p className="mt-2 text-[13px] text-muted">{store.quota ? t('studio.storageUse', { a: f.bytes(store.used), b: f.bytes(store.quota) }) : t('studio.storageUnknown')}</p>
+            <p className="mt-2 text-[13px] text-muted">
+              {store.quota
+                ? t('studio.storageUse', { a: f.bytes(store.used), b: f.bytes(store.quota) })
+                : t('studio.storageUnknown')}
+            </p>
           </Section>
           <Section title={t('studio.exports')}>
             {exports.length ? (
@@ -145,8 +170,17 @@ export default function StudioHome() {
               <p className="text-sm text-muted">{t('studio.noExports')}</p>
             )}
           </Section>
-          <Section title={t('studio.effects')} aside={<Link to="/presets" className="text-accent">{t('studio.presetCount', { n: BUILTIN_PRESETS.length + presets.length })}</Link>}>
-            <p className="text-sm text-muted">{EFFECTS.map((e) => t(`fx.${e.type}` as MsgKey)).join(f.lang === 'fa' ? '، ' : ', ')}</p>
+          <Section
+            title={t('studio.effects')}
+            aside={
+              <Link to="/presets" className="text-accent">
+                {t('studio.presetCount', { n: BUILTIN_PRESETS.length + presets.length })}
+              </Link>
+            }
+          >
+            <p className="text-sm text-muted">
+              {EFFECTS.map((e) => t(`fx.${e.type}` as MsgKey)).join(f.lang === 'fa' ? '، ' : ', ')}
+            </p>
           </Section>
         </div>
       </div>
@@ -160,7 +194,10 @@ function DeviceStatus() {
   const [n, setN] = useState<{ i: number; o: number } | null>(null)
   const [live, setLive] = useState(false)
   const [err, setErr] = useState<InputError | null>(null)
-  const count = useCallback(() => void listDevices().then((d) => setN({ i: d.inputs.length, o: d.outputs.length })), [])
+  const count = useCallback(
+    () => void listDevices().then((d) => setN({ i: d.inputs.length, o: d.outputs.length })),
+    [],
+  )
   useEffect(() => {
     count()
     const m = navigator.mediaDevices
@@ -187,12 +224,25 @@ function DeviceStatus() {
     }
   }
   return (
-    <Section title={t('studio.devices')} aside={<Link to="/settings#audio" className="text-accent">{t('nav.settings')}</Link>}>
+    <Section
+      title={t('studio.devices')}
+      aside={
+        <Link to="/settings#audio" className="text-accent">
+          {t('nav.settings')}
+        </Link>
+      }
+    >
       <dl className="grid grid-cols-[1fr_auto] gap-y-1.5 text-sm">
         <dt className="text-muted">{t('studio.inputs')}</dt>
         <dd>{n ? (n.i ? t('studio.found', { n: n.i }) : t('studio.noneFound')) : '…'}</dd>
         <dt className="text-muted">{t('settings.latency')}</dt>
-        <dd>{s.latencyMs === null ? t('studio.notMeasured') : <bdi className="ltr num">{s.latencyMs.toFixed(0)} ms</bdi>}</dd>
+        <dd>
+          {s.latencyMs === null ? (
+            t('studio.notMeasured')
+          ) : (
+            <bdi className="ltr num">{s.latencyMs.toFixed(0)} ms</bdi>
+          )}
+        </dd>
         <dt className="text-muted">{t('settings.sampleRate')}</dt>
         <dd className="ltr num">{s.sampleRate / 1000} kHz</dd>
       </dl>

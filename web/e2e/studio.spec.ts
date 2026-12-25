@@ -37,7 +37,16 @@ test('record, edit, undo, reload and play back', async ({ page }) => {
   await expect(regions).toHaveCount(2)
   await page.getByRole('button', { name: 'Play', exact: true }).click()
   await expect
-    .poll(() => page.getByRole('img', { name: 'Level' }).first().evaluate((el) => Number(/\(([\d.]+)/.exec((el.children[0]!.children[0] as HTMLElement).style.transform)?.[1] ?? 0)), { timeout: 6000 })
+    .poll(
+      () =>
+        page
+          .getByRole('img', { name: 'Level' })
+          .first()
+          .evaluate((el) =>
+            Number(/\(([\d.]+)/.exec((el.children[0]!.children[0] as HTMLElement).style.transform)?.[1] ?? 0),
+          ),
+      { timeout: 6000 },
+    )
     .toBeGreaterThan(0.3)
   await page.getByRole('button', { name: 'Pause' }).click()
   expect(errors).toEqual([])

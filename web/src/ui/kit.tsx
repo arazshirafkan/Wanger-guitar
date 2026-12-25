@@ -14,17 +14,38 @@ const VARIANT: Record<Variant, string> = {
   ghost: 'border-transparent hover:bg-raised',
   danger: 'border-rec/60 text-rec hover:bg-rec/10',
 }
-export function Button({ variant = 'plain', size = 'md', className, type = 'button', ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: 'sm' | 'md' }) {
+export function Button({
+  variant = 'plain',
+  size = 'md',
+  className,
+  type = 'button',
+  ...p
+}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: 'sm' | 'md' }) {
   return (
     <button
       type={type}
-      className={cx('inline-flex items-center justify-center gap-1.5 rounded-md border font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-45', size === 'sm' ? 'h-8 px-2.5 text-[13px]' : 'h-9 px-3.5 text-sm', VARIANT[variant], className)}
+      className={cx(
+        'inline-flex items-center justify-center gap-1.5 rounded-md border font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-45',
+        size === 'sm' ? 'h-8 px-2.5 text-[13px]' : 'h-9 px-3.5 text-sm',
+        VARIANT[variant],
+        className,
+      )}
       {...p}
     />
   )
 }
 
-export function IconButton({ label, active, tone, className, ...p }: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-label'> & { label: string; active?: boolean; tone?: 'rec' | 'warn' }) {
+export function IconButton({
+  label,
+  active,
+  tone,
+  className,
+  ...p
+}: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-label'> & {
+  label: string
+  active?: boolean
+  tone?: 'rec' | 'warn'
+}) {
   return (
     <button
       type="button"
@@ -33,7 +54,13 @@ export function IconButton({ label, active, tone, className, ...p }: Omit<Button
       aria-pressed={active}
       className={cx(
         'inline-flex size-8 shrink-0 items-center justify-center rounded-md transition-colors disabled:cursor-not-allowed disabled:opacity-40 [&>svg]:size-4',
-        active ? (tone === 'rec' ? 'bg-rec text-bg' : tone === 'warn' ? 'bg-warn text-bg' : 'bg-accent text-accent-ink') : 'text-muted hover:bg-raised hover:text-text',
+        active
+          ? tone === 'rec'
+            ? 'bg-rec text-bg'
+            : tone === 'warn'
+              ? 'bg-warn text-bg'
+              : 'bg-accent text-accent-ink'
+          : 'text-muted hover:bg-raised hover:text-text',
         className,
       )}
       {...p}
@@ -41,7 +68,17 @@ export function IconButton({ label, active, tone, className, ...p }: Omit<Button
   )
 }
 
-export function Field({ label, hint, children, className }: { label: string; hint?: string; children: ReactNode; className?: string }) {
+export function Field({
+  label,
+  hint,
+  children,
+  className,
+}: {
+  label: string
+  hint?: string
+  children: ReactNode
+  className?: string
+}) {
   return (
     <label className={cx('flex flex-col gap-1 text-[13px]', className)}>
       <span className="text-muted">{label}</span>
@@ -51,9 +88,24 @@ export function Field({ label, hint, children, className }: { label: string; hin
   )
 }
 
-export function Select<T extends string | number>({ value, onChange, options, className, ...p }: Omit<SelectHTMLAttributes<HTMLSelectElement>, 'value' | 'onChange'> & { value: T; onChange: (v: T) => void; options: readonly (readonly [T, string])[] }) {
+export function Select<T extends string | number>({
+  value,
+  onChange,
+  options,
+  className,
+  ...p
+}: Omit<SelectHTMLAttributes<HTMLSelectElement>, 'value' | 'onChange'> & {
+  value: T
+  onChange: (v: T) => void
+  options: readonly (readonly [T, string])[]
+}) {
   return (
-    <select className={cx('field', className)} value={value} onChange={(e) => onChange(options.find(([v]) => String(v) === e.target.value)![0])} {...p}>
+    <select
+      className={cx('field', className)}
+      value={value}
+      onChange={(e) => onChange(options.find(([v]) => String(v) === e.target.value)![0])}
+      {...p}
+    >
       {options.map(([v, l]) => (
         <option key={v} value={v} className="bg-raised text-text">
           {l}
@@ -63,11 +115,34 @@ export function Select<T extends string | number>({ value, onChange, options, cl
   )
 }
 
-export function Segmented<T extends string | number>({ value, onChange, options, label }: { value: T; onChange: (v: T) => void; options: readonly (readonly [T, string])[]; label: string }) {
+export function Segmented<T extends string | number>({
+  value,
+  onChange,
+  options,
+  label,
+}: {
+  value: T
+  onChange: (v: T) => void
+  options: readonly (readonly [T, string])[]
+  label: string
+}) {
   return (
-    <div role="group" aria-label={label} className="inline-flex max-w-full flex-wrap gap-px overflow-hidden rounded-md border border-line bg-line">
+    <div
+      role="group"
+      aria-label={label}
+      className="inline-flex max-w-full flex-wrap gap-px overflow-hidden rounded-md border border-line bg-line"
+    >
       {options.map(([v, l]) => (
-        <button key={v} type="button" aria-pressed={v === value} onClick={() => onChange(v)} className={cx('h-8 flex-1 px-3 text-[13px] whitespace-nowrap transition-colors', v === value ? 'bg-accent font-medium text-accent-ink' : 'bg-surface text-muted hover:text-text')}>
+        <button
+          key={v}
+          type="button"
+          aria-pressed={v === value}
+          onClick={() => onChange(v)}
+          className={cx(
+            'h-8 flex-1 px-3 text-[13px] whitespace-nowrap transition-colors',
+            v === value ? 'bg-accent font-medium text-accent-ink' : 'bg-surface text-muted hover:text-text',
+          )}
+        >
           {l}
         </button>
       ))}
@@ -75,7 +150,27 @@ export function Segmented<T extends string | number>({ value, onChange, options,
   )
 }
 
-export function Slider({ value, onChange, min, max, step = 1, label, suffix = '', digits = 0, onDone }: { value: number; onChange: (v: number) => void; min: number; max: number; step?: number; label: string; suffix?: string; digits?: number; onDone?: () => void }) {
+export function Slider({
+  value,
+  onChange,
+  min,
+  max,
+  step = 1,
+  label,
+  suffix = '',
+  digits = 0,
+  onDone,
+}: {
+  value: number
+  onChange: (v: number) => void
+  min: number
+  max: number
+  step?: number
+  label: string
+  suffix?: string
+  digits?: number
+  onDone?: () => void
+}) {
   return (
     <label className="flex flex-col text-[13px]">
       <span className="flex justify-between gap-2 text-muted">
@@ -85,16 +180,48 @@ export function Slider({ value, onChange, min, max, step = 1, label, suffix = ''
           {suffix}
         </span>
       </span>
-      <input type="range" className="slider" dir="ltr" value={value} min={min} max={max} step={step} onChange={(e) => onChange(Number(e.target.value))} onPointerUp={onDone} onKeyUp={onDone} />
+      <input
+        type="range"
+        className="slider"
+        dir="ltr"
+        value={value}
+        min={min}
+        max={max}
+        step={step}
+        onChange={(e) => onChange(Number(e.target.value))}
+        onPointerUp={onDone}
+        onKeyUp={onDone}
+      />
     </label>
   )
 }
 
-export function Toggle({ checked, onChange, label, hint }: { checked: boolean; onChange: (v: boolean) => void; label: string; hint?: string }) {
+export function Toggle({
+  checked,
+  onChange,
+  label,
+  hint,
+}: {
+  checked: boolean
+  onChange: (v: boolean) => void
+  label: string
+  hint?: string
+}) {
   const id = useId()
   return (
     <div className="flex items-start gap-3">
-      <button id={id} type="button" role="switch" aria-checked={checked} aria-label={label} onClick={() => onChange(!checked)} className={cx('mt-0.5 flex h-5 w-9 shrink-0 items-center rounded-full border p-0.5 transition-colors', checked ? 'justify-end border-transparent bg-accent' : 'border-muted bg-bg')}>
+      <button
+        id={id}
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-label={label}
+        onClick={() => onChange(!checked)}
+        className={cx(
+          'mt-0.5 flex h-5 w-9 shrink-0 items-center rounded-full border p-0.5 transition-colors',
+          checked ? 'justify-end border-transparent bg-accent' : 'border-muted bg-bg',
+        )}
+      >
         <span className={cx('size-3.5 rounded-full', checked ? 'bg-accent-ink' : 'bg-muted')} />
       </button>
       <label htmlFor={id} className="text-sm">
@@ -107,7 +234,29 @@ export function Toggle({ checked, onChange, label, hint }: { checked: boolean; o
 
 const ANGLE = 135
 /** Rotary control. Drag vertically, use arrow keys, double-click to reset. */
-export function Knob({ value, min, max, def, log, step, label, format, onChange, onDone }: { value: number; min: number; max: number; def: number; log?: boolean; step?: number; label: string; format: (v: number) => string; onChange: (v: number) => void; onDone?: () => void }) {
+export function Knob({
+  value,
+  min,
+  max,
+  def,
+  log,
+  step,
+  label,
+  format,
+  onChange,
+  onDone,
+}: {
+  value: number
+  min: number
+  max: number
+  def: number
+  log?: boolean
+  step?: number
+  label: string
+  format: (v: number) => string
+  onChange: (v: number) => void
+  onDone?: () => void
+}) {
   const drag = useRef<{ y: number; p: number } | null>(null)
   const toPos = (v: number) => (log ? Math.log(v / min) / Math.log(max / min) : (v - min) / (max - min))
   const toVal = (p: number) => {
@@ -117,7 +266,8 @@ export function Knob({ value, min, max, def, log, step, label, format, onChange,
   const pos = clamp(toPos(value), 0, 1)
   const a = (-ANGLE + pos * 2 * ANGLE) * (Math.PI / 180)
   const pt = (ang: number, r: number) => `${20 + r * Math.sin(ang)} ${20 - r * Math.cos(ang)}`
-  const from = min < 0 && max > 0 && !log ? (-ANGLE + toPos(0) * 2 * ANGLE) * (Math.PI / 180) : (-ANGLE * Math.PI) / 180
+  const from =
+    min < 0 && max > 0 && !log ? (-ANGLE + toPos(0) * 2 * ANGLE) * (Math.PI / 180) : (-ANGLE * Math.PI) / 180
   const [s, e] = from < a ? [from, a] : [a, from]
   return (
     <div className="flex w-[62px] flex-col items-center gap-0.5 select-none">
@@ -146,8 +296,11 @@ export function Knob({ value, min, max, def, log, step, label, format, onChange,
         }}
         onDoubleClick={() => onChange(def)}
         onKeyDown={(ev) => {
-          const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 5, PageDown: -5 }[ev.key]
-          if (d) onChange(step ? clamp(value + Math.sign(d) * step, min, max) : toVal(clamp(pos + d * 0.02, 0, 1)))
+          const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 5, PageDown: -5 }[
+            ev.key
+          ]
+          if (d)
+            onChange(step ? clamp(value + Math.sign(d) * step, min, max) : toVal(clamp(pos + d * 0.02, 0, 1)))
           else if (ev.key === 'Home') onChange(min)
           else if (ev.key === 'End') onChange(max)
           else return
@@ -155,8 +308,18 @@ export function Knob({ value, min, max, def, log, step, label, format, onChange,
         }}
       >
         <svg viewBox="0 0 40 40" className="size-10" aria-hidden>
-          <path d={`M${pt((-ANGLE * Math.PI) / 180, 17)}A17 17 0 1 1 ${pt((ANGLE * Math.PI) / 180, 17)}`} fill="none" stroke="var(--line)" strokeWidth="3" />
-          <path d={`M${pt(s, 17)}A17 17 0 ${e - s > Math.PI ? 1 : 0} 1 ${pt(e, 17)}`} fill="none" stroke="var(--accent)" strokeWidth="3" />
+          <path
+            d={`M${pt((-ANGLE * Math.PI) / 180, 17)}A17 17 0 1 1 ${pt((ANGLE * Math.PI) / 180, 17)}`}
+            fill="none"
+            stroke="var(--line)"
+            strokeWidth="3"
+          />
+          <path
+            d={`M${pt(s, 17)}A17 17 0 ${e - s > Math.PI ? 1 : 0} 1 ${pt(e, 17)}`}
+            fill="none"
+            stroke="var(--accent)"
+            strokeWidth="3"
+          />
           <circle cx="20" cy="20" r="12" fill="var(--raised)" stroke="var(--line)" />
           <path d={`M${pt(a, 5)}L${pt(a, 11)}`} stroke="var(--text)" strokeWidth="2" strokeLinecap="round" />
         </svg>
@@ -169,7 +332,19 @@ export function Knob({ value, min, max, def, log, step, label, format, onChange,
   )
 }
 
-export function Dialog({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean }) {
+export function Dialog({
+  open,
+  onClose,
+  title,
+  children,
+  wide,
+}: {
+  open: boolean
+  onClose: () => void
+  title: string
+  children: ReactNode
+  wide?: boolean
+}) {
   const ref = useRef<HTMLDialogElement>(null)
   const t = useT()
   useEffect(() => {
@@ -187,7 +362,10 @@ export function Dialog({ open, onClose, title, children, wide }: { open: boolean
         onClose()
       }}
       onClose={onClose}
-      className={cx('m-auto max-h-[88dvh] w-[calc(100vw-24px)] overflow-hidden rounded-lg border border-line bg-surface p-0 text-text backdrop:bg-black/60', wide ? 'max-w-3xl' : 'max-w-md')}
+      className={cx(
+        'm-auto max-h-[88dvh] w-[calc(100vw-24px)] overflow-hidden rounded-lg border border-line bg-surface p-0 text-text backdrop:bg-black/60',
+        wide ? 'max-w-3xl' : 'max-w-md',
+      )}
     >
       {open && (
         <div className="flex max-h-[88dvh] flex-col">
@@ -208,7 +386,12 @@ interface ConfirmState {
   ask: { title: string; body: string; action: string; danger?: boolean; resolve: (v: boolean) => void } | null
 }
 const useConfirm = create<ConfirmState>(() => ({ ask: null }))
-export const confirmDialog = (o: { title: string; body: string; action: string; danger?: boolean }): Promise<boolean> => new Promise((resolve) => useConfirm.setState({ ask: { ...o, resolve } }))
+export const confirmDialog = (o: {
+  title: string
+  body: string
+  action: string
+  danger?: boolean
+}): Promise<boolean> => new Promise((resolve) => useConfirm.setState({ ask: { ...o, resolve } }))
 export function ConfirmHost() {
   const ask = useConfirm((s) => s.ask)
   const t = useT()
@@ -240,14 +423,27 @@ let toastId = 0
 export function toast(text: string, tone: Toast['tone'] = 'info', action?: Toast['action']): void {
   const id = ++toastId
   useToasts.setState((s) => ({ list: [...s.list.slice(-2), { id, text, tone, action }] }))
-  setTimeout(() => useToasts.setState((s) => ({ list: s.list.filter((x) => x.id !== id) })), tone === 'error' || action ? 8000 : 3500)
+  setTimeout(
+    () => useToasts.setState((s) => ({ list: s.list.filter((x) => x.id !== id) })),
+    tone === 'error' || action ? 8000 : 3500,
+  )
 }
 export function ToastHost() {
   const list = useToasts((s) => s.list)
   return (
-    <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-3 bottom-20 z-50 flex flex-col items-center gap-2 md:bottom-6">
+    <div
+      role="status"
+      aria-live="polite"
+      className="pointer-events-none fixed inset-x-3 bottom-20 z-50 flex flex-col items-center gap-2 md:bottom-6"
+    >
       {list.map((x) => (
-        <div key={x.id} className={cx('pointer-events-auto flex max-w-lg items-center gap-3 rounded-md border bg-raised px-3.5 py-2 text-sm shadow-lg', x.tone === 'error' ? 'border-rec' : 'border-line')}>
+        <div
+          key={x.id}
+          className={cx(
+            'pointer-events-auto flex max-w-lg items-center gap-3 rounded-md border bg-raised px-3.5 py-2 text-sm shadow-lg',
+            x.tone === 'error' ? 'border-rec' : 'border-line',
+          )}
+        >
           <span>{x.text}</span>
           {x.action && (
             <button type="button" className="font-medium text-accent" onClick={x.action.run}>
@@ -260,7 +456,17 @@ export function ToastHost() {
   )
 }
 
-export function Page({ title, lead, actions, children }: { title: string; lead?: string; actions?: ReactNode; children: ReactNode }) {
+export function Page({
+  title,
+  lead,
+  actions,
+  children,
+}: {
+  title: string
+  lead?: string
+  actions?: ReactNode
+  children: ReactNode
+}) {
   useEffect(() => {
     document.title = `${title} · Wanger Guitar`
   }, [title])
@@ -278,7 +484,17 @@ export function Page({ title, lead, actions, children }: { title: string; lead?:
   )
 }
 
-export function Section({ title, aside, children, className }: { title: string; aside?: ReactNode; children: ReactNode; className?: string }) {
+export function Section({
+  title,
+  aside,
+  children,
+  className,
+}: {
+  title: string
+  aside?: ReactNode
+  children: ReactNode
+  className?: string
+}) {
   return (
     <section className={cx('mb-8', className)}>
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
@@ -300,9 +516,21 @@ export function Empty({ title, body, children }: { title: string; body: string; 
   )
 }
 
-export function Notice({ tone = 'info', children }: { tone?: 'info' | 'warn' | 'error'; children: ReactNode }) {
+export function Notice({
+  tone = 'info',
+  children,
+}: {
+  tone?: 'info' | 'warn' | 'error'
+  children: ReactNode
+}) {
   return (
-    <div role={tone === 'error' ? 'alert' : undefined} className={cx('rounded-md border-s-2 bg-raised px-3 py-2 text-[13px]', tone === 'warn' ? 'border-warn' : tone === 'error' ? 'border-rec' : 'border-info')}>
+    <div
+      role={tone === 'error' ? 'alert' : undefined}
+      className={cx(
+        'rounded-md border-s-2 bg-raised px-3 py-2 text-[13px]',
+        tone === 'warn' ? 'border-warn' : tone === 'error' ? 'border-rec' : 'border-info',
+      )}
+    >
       {children}
     </div>
   )
@@ -311,9 +539,18 @@ export function Notice({ tone = 'info', children }: { tone?: 'info' | 'warn' | '
 /** Where a figure comes from. Shown beside every analysis result. */
 export function Source({ kind }: { kind: 'measured' | 'estimated' | 'model' | 'rules' | 'quiz' }) {
   const t = useT()
-  const c = { measured: 'border-accent text-accent', estimated: 'border-warn text-warn', model: 'border-info text-info', rules: 'border-muted text-muted', quiz: 'border-muted text-muted' }[kind]
+  const c = {
+    measured: 'border-accent text-accent',
+    estimated: 'border-warn text-warn',
+    model: 'border-info text-info',
+    rules: 'border-muted text-muted',
+    quiz: 'border-muted text-muted',
+  }[kind]
   return (
-    <span className={cx('inline-block rounded-sm border px-1 text-[11px] leading-[17px] whitespace-nowrap', c)} title={t(`source.${kind}.hint`)}>
+    <span
+      className={cx('inline-block rounded-sm border px-1 text-[11px] leading-[17px] whitespace-nowrap', c)}
+      title={t(`source.${kind}.hint`)}
+    >
       {t(`source.${kind}`)}
     </span>
   )
@@ -326,10 +563,24 @@ export function NeckProgress({ total, done, label }: { total: number; done: bool
   const x = (k: number) => (100 * (1 - Math.pow(2, -k / 12))) / (1 - Math.pow(2, -n / 12))
   const count = done.filter(Boolean).length
   return (
-    <div role="img" aria-label={`${label}: ${num(count)}/${num(total)}`} className="relative h-5 w-full overflow-hidden rounded-sm border border-line bg-bg" dir="ltr">
+    <div
+      role="img"
+      aria-label={`${label}: ${num(count)}/${num(total)}`}
+      className="relative h-5 w-full overflow-hidden rounded-sm border border-line bg-bg"
+      dir="ltr"
+    >
       {Array.from({ length: n }, (_, i) => (
-        <span key={i} className={cx('absolute inset-y-0 border-e border-line', done[i] && 'bg-accent/20')} style={{ left: `${x(i)}%`, width: `${x(i + 1) - x(i)}%` }}>
-          <span className={cx('absolute top-1/2 left-1/2 size-1.5 -translate-1/2 rounded-full', done[i] ? 'bg-accent' : 'bg-line')} />
+        <span
+          key={i}
+          className={cx('absolute inset-y-0 border-e border-line', done[i] && 'bg-accent/20')}
+          style={{ left: `${x(i)}%`, width: `${x(i + 1) - x(i)}%` }}
+        >
+          <span
+            className={cx(
+              'absolute top-1/2 left-1/2 size-1.5 -translate-1/2 rounded-full',
+              done[i] ? 'bg-accent' : 'bg-line',
+            )}
+          />
         </span>
       ))}
     </div>
@@ -338,8 +589,18 @@ export function NeckProgress({ total, done, label }: { total: number; done: bool
 
 export function Progress({ value, label }: { value: number; label: string }) {
   return (
-    <div role="progressbar" aria-label={label} aria-valuenow={Math.round(value * 100)} aria-valuemin={0} aria-valuemax={100} className="h-1.5 w-full overflow-hidden rounded-full bg-line">
-      <div className="h-full bg-accent transition-[width]" style={{ width: `${clamp(value, 0, 1) * 100}%` }} />
+    <div
+      role="progressbar"
+      aria-label={label}
+      aria-valuenow={Math.round(value * 100)}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      className="h-1.5 w-full overflow-hidden rounded-full bg-line"
+    >
+      <div
+        className="h-full bg-accent transition-[width]"
+        style={{ width: `${clamp(value, 0, 1) * 100}%` }}
+      />
     </div>
   )
 }

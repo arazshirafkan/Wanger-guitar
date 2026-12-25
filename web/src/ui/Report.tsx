@@ -14,11 +14,42 @@ import { usePlayer } from './player'
 import { TabView } from './TabView'
 import { WaveOverview } from './Waveform'
 
-const ORDER: MetricId[] = ['timingError', 'timingSpread', 'timingBias', 'noteAccuracy', 'missed', 'extra', 'pitchError', 'pitchStability', 'tempo', 'tempoDrift', 'dynamics', 'transitions', 'pauses', 'durationRatio']
-const COLOR = { timing: '--warn', pitch: '--info', missed: '--rec', pause: '--muted', dynamics: '--t5' } as const
+const ORDER: MetricId[] = [
+  'timingError',
+  'timingSpread',
+  'timingBias',
+  'noteAccuracy',
+  'missed',
+  'extra',
+  'pitchError',
+  'pitchStability',
+  'tempo',
+  'tempoDrift',
+  'dynamics',
+  'transitions',
+  'pauses',
+  'durationRatio',
+]
+const COLOR = {
+  timing: '--warn',
+  pitch: '--info',
+  missed: '--rec',
+  pause: '--muted',
+  dynamics: '--t5',
+} as const
 
 /** Performance Autopsy: what was measured, how sure it is, and the exact seconds worth replaying. */
-export function Report({ report, asset, title, exercise }: { report: PerformanceReport; asset: AssetMeta | null; title: string; exercise?: Exercise }) {
+export function Report({
+  report,
+  asset,
+  title,
+  exercise,
+}: {
+  report: PerformanceReport
+  asset: AssetMeta | null
+  title: string
+  exercise?: Exercise
+}) {
   const t = useT()
   const f = useFormat()
   const nav = useNavigate()
@@ -27,14 +58,19 @@ export function Report({ report, asset, title, exercise }: { report: Performance
   const overall = overallScore(report)
   const metrics = ORDER.flatMap((id) => (report.metrics[id] ? [[id, report.metrics[id]] as const] : []))
   const chosen = sel === null ? null : report.problems[sel]!
-  const range = (i: number): [number, number] => [Math.max(0, report.problems[i]!.start - 1), Math.min(report.duration, report.problems[i]!.end + 0.6)]
+  const range = (i: number): [number, number] => [
+    Math.max(0, report.problems[i]!.start - 1),
+    Math.min(report.duration, report.problems[i]!.end + 0.6),
+  ]
 
   return (
     <div>
       <div className="mb-6 flex flex-wrap items-start gap-x-8 gap-y-3">
         <div>
           <p className="num text-5xl font-bold">{overall === null ? '–' : f.num(overall)}</p>
-          <p className="text-[13px] text-muted">{overall === null ? t('report.noScore') : t('report.overall')}</p>
+          <p className="text-[13px] text-muted">
+            {overall === null ? t('report.noScore') : t('report.overall')}
+          </p>
         </div>
         <ul className="max-w-2xl flex-1 list-disc space-y-1 ps-5 text-sm">
           {reportFindings(report, f.lang).map((s) => (
@@ -61,8 +97,21 @@ export function Report({ report, asset, title, exercise }: { report: Performance
               {player.playing ? <Square className="size-4" /> : <Play className="size-4" />}
               {player.playing ? t('common.stop') : t('report.playAll')}
             </Button>
-            <Segmented label={t('player.speed')} value={player.speed} onChange={(v) => void player.setTransform(v, 0)} options={[[1, '100%'], [0.75, '75%'], [0.5, '50%']]} />
-            {player.preparing !== null && <span className="text-[13px] text-muted">{t('player.preparing', { n: Math.round(player.preparing * 100) })}</span>}
+            <Segmented
+              label={t('player.speed')}
+              value={player.speed}
+              onChange={(v) => void player.setTransform(v, 0)}
+              options={[
+                [1, '100%'],
+                [0.75, '75%'],
+                [0.5, '50%'],
+              ]}
+            />
+            {player.preparing !== null && (
+              <span className="text-[13px] text-muted">
+                {t('player.preparing', { n: Math.round(player.preparing * 100) })}
+              </span>
+            )}
             <span className="ltr num text-[13px] text-muted">
               {clock(player.position)} / {clock(report.duration)}
             </span>
@@ -70,7 +119,10 @@ export function Report({ report, asset, title, exercise }: { report: Performance
           {report.problems.length ? (
             <ol className="mt-4 divide-y divide-line border-y border-line">
               {report.problems.map((p, i) => (
-                <li key={i} className={cx('flex flex-wrap items-center gap-3 py-2', sel === i && 'bg-raised')}>
+                <li
+                  key={i}
+                  className={cx('flex flex-wrap items-center gap-3 py-2', sel === i && 'bg-raised')}
+                >
                   <span className="size-2.5 rounded-full" style={{ background: `var(${COLOR[p.kind]})` }} />
                   <span className="flex-1 text-sm">
                     {t(`problem.${p.kind}`)}
@@ -78,7 +130,15 @@ export function Report({ report, asset, title, exercise }: { report: Performance
                       {clock(p.start)}–{clock(p.end)}
                     </span>
                   </span>
-                  <span className="text-[13px] text-muted">{t(p.severity > 0.66 ? 'severity.high' : p.severity > 0.33 ? 'severity.mid' : 'severity.low')}</span>
+                  <span className="text-[13px] text-muted">
+                    {t(
+                      p.severity > 0.66
+                        ? 'severity.high'
+                        : p.severity > 0.33
+                          ? 'severity.mid'
+                          : 'severity.low',
+                    )}
+                  </span>
                   <Button
                     size="sm"
                     onClick={() => {
@@ -145,12 +205,18 @@ export function Report({ report, asset, title, exercise }: { report: Performance
             </tbody>
           </table>
         </div>
-        {report.latencyMs !== 0 && <p className="mt-2 text-[13px] text-muted">{t('report.latency', { n: Math.round(report.latencyMs) })}</p>}
+        {report.latencyMs !== 0 && (
+          <p className="mt-2 text-[13px] text-muted">
+            {t('report.latency', { n: Math.round(report.latencyMs) })}
+          </p>
+        )}
       </Section>
 
       {report.detected.length > 0 && report.monophonic && (
         <details className="mb-6">
-          <summary className="text-sm text-accent">{t('report.detected', { n: report.detected.length })}</summary>
+          <summary className="text-sm text-accent">
+            {t('report.detected', { n: report.detected.length })}
+          </summary>
           <p className="ltr mt-2 flex flex-wrap gap-1.5 text-xs">
             {report.detected.slice(0, 200).map((d, i) => (
               <span key={i} className="rounded-sm bg-raised px-1.5 py-0.5">
@@ -165,7 +231,15 @@ export function Report({ report, asset, title, exercise }: { report: Performance
         <Notice>{t('report.videoBody')}</Notice>
       </Section>
       {asset && (
-        <Button onClick={() => void projectFromAsset(asset, 'solo', t, title, 'guitar', report.bpm).then((id) => nav(`/studio/${id}`))}>{t('report.toStudio')}</Button>
+        <Button
+          onClick={() =>
+            void projectFromAsset(asset, 'solo', t, title, 'guitar', report.bpm).then((id) =>
+              nav(`/studio/${id}`),
+            )
+          }
+        >
+          {t('report.toStudio')}
+        </Button>
       )}
     </div>
   )

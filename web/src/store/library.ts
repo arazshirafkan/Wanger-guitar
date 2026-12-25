@@ -42,16 +42,37 @@ export const useLibrary = create<Library>((set, get) => ({
 
   async load() {
     const d = await db()
-    const [sessions, evidence, goals, presets] = await Promise.all([d.getAllFromIndex('sessions', 'at'), d.getAllFromIndex('evidence', 'at'), d.getAll('goals'), d.getAll('presets')])
+    const [sessions, evidence, goals, presets] = await Promise.all([
+      d.getAllFromIndex('sessions', 'at'),
+      d.getAllFromIndex('evidence', 'at'),
+      d.getAll('goals'),
+      d.getAll('presets'),
+    ])
     const last = sessions.findLast((s) => s.report)
-    set({ ready: true, sessions, evidence, goals, presets, lastReport: last ? { title: last.title, bpm: last.bpm, report: last.report! } : null })
+    set({
+      ready: true,
+      sessions,
+      evidence,
+      goals,
+      presets,
+      lastReport: last ? { title: last.title, bpm: last.bpm, report: last.report! } : null,
+    })
   },
 
   async addSession(s) {
-    const full: PracticeSession = { ...s, id: uid(), at: Date.now(), overall: s.report ? overallScore(s.report) : null }
+    const full: PracticeSession = {
+      ...s,
+      id: uid(),
+      at: Date.now(),
+      overall: s.report ? overallScore(s.report) : null,
+    }
     await (await db()).put('sessions', full)
-    set((x) => ({ sessions: [...x.sessions, full], ...(s.report ? { lastReport: { title: s.title, bpm: s.bpm, report: s.report } } : {}) }))
-    if (s.report) await get().addEvidence(evidenceFrom(s.report, full.id, exerciseById(s.exerciseId), s.bpm ?? undefined))
+    set((x) => ({
+      sessions: [...x.sessions, full],
+      ...(s.report ? { lastReport: { title: s.title, bpm: s.bpm, report: s.report } } : {}),
+    }))
+    if (s.report)
+      await get().addEvidence(evidenceFrom(s.report, full.id, exerciseById(s.exerciseId), s.bpm ?? undefined))
     await settleGoals(get, set)
     return full
   },
@@ -61,7 +82,11 @@ export const useLibrary = create<Library>((set, get) => ({
     await d.delete('sessions', id)
     for (const e of get().evidence) if (e.ref === id) await d.delete('evidence', e.id)
     await collectGarbage()
-    set((x) => ({ sessions: x.sessions.filter((s) => s.id !== id), evidence: x.evidence.filter((e) => e.ref !== id), lastReport: null }))
+    set((x) => ({
+      sessions: x.sessions.filter((s) => s.id !== id),
+      evidence: x.evidence.filter((e) => e.ref !== id),
+      lastReport: null,
+    }))
   },
 
   async addEvidence(list) {
@@ -98,7 +123,9 @@ export const useLibrary = create<Library>((set, get) => ({
 
 async function settleGoals(get: () => Library, set: (p: Partial<Library>) => void): Promise<void> {
   const { goals, evidence, sessions } = get()
-  const next = goals.map((g) => (!g.doneAt && goalProgress(g, { evidence, sessions }) >= 1 ? { ...g, doneAt: Date.now() } : g))
+  const next = goals.map((g) =>
+    !g.doneAt && goalProgress(g, { evidence, sessions }) >= 1 ? { ...g, doneAt: Date.now() } : g,
+  )
   const changed = next.filter((g, i) => g !== goals[i])
   if (!changed.length) return
   const d = await db()

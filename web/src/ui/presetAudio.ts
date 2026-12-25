@@ -28,8 +28,30 @@ export function previewPreset(p: Pick<Preset, 'effects'>, onEnd: () => void): vo
     const at = Math.round(i * 0.25 * sr)
     for (let k = 0; k < s.length && at + k < len; k++) dry[at + k]! += s[k]! * 0.5
   })
-  const track = makeTrack('preview', 'audio', 'guitar', 0, { effects: p.effects.map((e) => makeEffect(e.type, e.params)), regions: [makeRegion({ start: 0, duration: 4, assetId: 'x' })] })
-  const project: Project = { formatVersion: 2, id: 'preview', name: '', template: 'custom', createdAt: 0, updatedAt: 0, sampleRate: sr, bpm: 120, timeSignature: [4, 4], key: null, tracks: [track], masterDb: 0, masterEffects: [makeEffect('limiter')], markers: [], loop: { enabled: false, start: 0, end: 1 }, metronome: false, exportConfig: { profile: 'audio', format: 'wav24', normalize: false, targetLufs: -14 }, notes: '' }
+  const track = makeTrack('preview', 'audio', 'guitar', 0, {
+    effects: p.effects.map((e) => makeEffect(e.type, e.params)),
+    regions: [makeRegion({ start: 0, duration: 4, assetId: 'x' })],
+  })
+  const project: Project = {
+    formatVersion: 2,
+    id: 'preview',
+    name: '',
+    template: 'custom',
+    createdAt: 0,
+    updatedAt: 0,
+    sampleRate: sr,
+    bpm: 120,
+    timeSignature: [4, 4],
+    key: null,
+    tracks: [track],
+    masterDb: 0,
+    masterEffects: [makeEffect('limiter')],
+    markers: [],
+    loop: { enabled: false, start: 0, end: 1 },
+    metronome: false,
+    exportConfig: { profile: 'audio', format: 'wav24', normalize: false, targetLufs: -14 },
+    notes: '',
+  }
   const e = new MixEngine(sr)
   e.setProject(project)
   e.setAsset('x', { channels: [dry] })

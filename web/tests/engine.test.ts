@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { trackPitch } from '@/dsp/pitch'
 import { median, peak, rms } from '@/dsp/util'
-import { defaultParams, EFFECTS, eqResponse } from '@/engine/effects'
+import { defaultParams, EFFECTS, eqResponse, softClip } from '@/engine/effects'
 import { makeEffect, makeProject, makeRegion, makeTrack } from '@/engine/factory'
 import { MixEngine, renderMix, wouldLoop } from '@/engine/mixer'
 import type { PcmAsset, Project, Track } from '@/engine/types'
@@ -273,5 +273,33 @@ describe('effects', () => {
     const [l, r] = run('stereo', { double: 100 }, x)
     for (let i = 0; i < x.length; i += 101) expect((l[i]! + r[i]!) / 2).toBeCloseTo(x[i]!, 5)
     expect(rms(l.map((v, i) => v - r[i]!))).toBeGreaterThan(0.01)
+  })
+})
+
+describe('mono shortcut and clipping curve', () => {
+  it('softClip follows tanh closely', () => {
+    for (let x = -8; x <= 8; x += 0.01) expect(Math.abs(softClip(x) - Math.tanh(x))).toBeLessThan(1.2e-4)
+  })
+  it('a channel that starts to differ continues without a jump', () => {
+    const x = sine(220, 1)
+    const y = x.map((v, i) => (i > SR / 2 ? v * 0.5 : v))
+    const go = (l: Float32Array, r: Float32Array) => {
+      const fx = EFFECTS.find((e) => e.type === 'amp')!.create(SR)
+      fx.update(defaultParams('amp'))
+      const a = l.slice()
+      const b = r.slice()
+      for (let i = 0; i + 128 <= a.length; i += 128)
+        fx.process(a.subarray(i, i + 128), b.subarray(i, i + 128), 128)
+      return b
+    }
+    const linked = go(x, y)
+    // the same right channel with a left channel that differed from the first sample on
+    const alone = go(
+      x.map((v) => v * 0.9),
+      y,
+    )
+    let worst = 0
+    for (let i = SR / 2; i < SR - 200; i++) worst = Math.max(worst, Math.abs(linked[i]! - alone[i]!))
+    expect(worst / peak(alone)).toBeLessThan(0.01)
   })
 })

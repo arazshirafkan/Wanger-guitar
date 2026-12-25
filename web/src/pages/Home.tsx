@@ -37,7 +37,18 @@ export default function Home() {
     document.title = 'Wanger Guitar'
     void listProjects().then((p) => setProjects(p.slice(0, 4)))
   }, [])
-  const plan = useMemo(() => dailyPlan({ evidence: lib.evidence, sessions: lib.sessions, goals: lib.goals, level: s.level, instrument: s.instrument, minutes: s.minutes }), [lib.evidence, lib.sessions, lib.goals, s.level, s.instrument, s.minutes])
+  const plan = useMemo(
+    () =>
+      dailyPlan({
+        evidence: lib.evidence,
+        sessions: lib.sessions,
+        goals: lib.goals,
+        level: s.level,
+        instrument: s.instrument,
+        minutes: s.minutes,
+      }),
+    [lib.evidence, lib.sessions, lib.goals, s.level, s.instrument, s.minutes],
+  )
   const stats = practiceStats(lib.sessions)
   const today = lib.sessions.filter((x) => new Date(x.at).toDateString() === new Date().toDateString())
   const done = plan.map((p) => today.some((x) => x.exerciseId === p.exerciseId && !!p.exerciseId))
@@ -55,11 +66,20 @@ export default function Home() {
       <section className="mb-9">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-[26px] md:text-[32px]">{s.name ? t('home.hello', { name: s.name }) : t('home.helloAnon')}</h1>
-            <p className="mt-1 text-muted">{stats.todayMin >= 1 ? t('home.todaySoFar', { n: Math.round(stats.todayMin) }) : t('home.planReady', { n: s.minutes })}</p>
+            <h1 className="text-[26px] md:text-[32px]">
+              {s.name ? t('home.hello', { name: s.name }) : t('home.helloAnon')}
+            </h1>
+            <p className="mt-1 text-muted">
+              {stats.todayMin >= 1
+                ? t('home.todaySoFar', { n: Math.round(stats.todayMin) })
+                : t('home.planReady', { n: s.minutes })}
+            </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button variant="primary" onClick={() => void nav(next ? `/practice/${next.exerciseId}?bpm=${next.bpm}` : '/practice')}>
+            <Button
+              variant="primary"
+              onClick={() => void nav(next ? `/practice/${next.exerciseId}?bpm=${next.bpm}` : '/practice')}
+            >
               <Play className="size-4" />
               {next ? t('home.continuePlan') : t('home.openPractice')}
             </Button>
@@ -78,9 +98,18 @@ export default function Home() {
           caption={
             <span className="flex flex-wrap items-center justify-between gap-2">
               <span>
-                {t('home.scaleOfDay')}: <strong className="text-text">{f.lang === 'fa' ? `${scale.fa} ` : ''}<bdi className="ltr">{noteName(root + 48, flats).replace(/\d/, '')}</bdi>{f.lang === 'en' ? ` ${scale.en}` : ''}</strong>. {t('home.tapNotes')}
+                {t('home.scaleOfDay')}:{' '}
+                <strong className="text-text">
+                  {f.lang === 'fa' ? `${scale.fa} ` : ''}
+                  <bdi className="ltr">{noteName(root + 48, flats).replace(/\d/, '')}</bdi>
+                  {f.lang === 'en' ? ` ${scale.en}` : ''}
+                </strong>
+                . {t('home.tapNotes')}
               </span>
-              <Link to={`/learn/scales?root=${root}&scale=${scaleId}`} className="inline-flex items-center gap-1 text-accent">
+              <Link
+                to={`/learn/scales?root=${root}&scale=${scaleId}`}
+                className="inline-flex items-center gap-1 text-accent"
+              >
                 {t('home.exploreScale')} <ArrowRight className="size-3.5 rtl:rotate-180" />
               </Link>
             </span>
@@ -90,14 +119,24 @@ export default function Home() {
 
       <div className="grid gap-x-10 lg:grid-cols-[1.25fr_1fr]">
         <div>
-          <Section title={t('home.todayPlan')} aside={<Link to="/practice" className="text-accent">{t('home.seeAll')}</Link>}>
+          <Section
+            title={t('home.todayPlan')}
+            aside={
+              <Link to="/practice" className="text-accent">
+                {t('home.seeAll')}
+              </Link>
+            }
+          >
             <NeckProgress total={plan.length} done={done} label={t('home.todayPlan')} />
             <ol className="mt-2 divide-y divide-line">
               {plan.map((p, i) => {
                 const e = exerciseById(p.exerciseId)
                 return (
                   <li key={i}>
-                    <Link to={e ? `/practice/${e.id}?bpm=${p.bpm}` : `/learn/quiz/${p.quiz}`} className="flex items-center justify-between gap-3 py-2.5 hover:text-accent">
+                    <Link
+                      to={e ? `/practice/${e.id}?bpm=${p.bpm}` : `/learn/quiz/${p.quiz}`}
+                      className="flex items-center justify-between gap-3 py-2.5 hover:text-accent"
+                    >
                       <span className={cx(done[i] && 'text-muted line-through')}>
                         {e ? e[f.lang] : t(`quiz.${p.quiz!}`)}
                         <span className="block text-[13px] text-muted">{t(`plan.${p.reason}`)}</span>
@@ -122,7 +161,14 @@ export default function Home() {
           )}
         </div>
         <div>
-          <Section title={t('home.recentProjects')} aside={<Link to="/projects" className="text-accent">{t('home.seeAll')}</Link>}>
+          <Section
+            title={t('home.recentProjects')}
+            aside={
+              <Link to="/projects" className="text-accent">
+                {t('home.seeAll')}
+              </Link>
+            }
+          >
             {projects.length ? (
               <ul className="divide-y divide-line">
                 {projects.map((p) => (

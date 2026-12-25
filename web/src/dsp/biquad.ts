@@ -83,7 +83,9 @@ export class Biquad {
     return this
   }
 
-  tick(x: number): number {
+  tick(input: number): number {
+    // an inaudible offset (−360 dB) keeps the state out of the denormal range, where CPUs are up to 100× slower
+    const x = input + 1e-18
     const y = this.b0 * x + this.z1
     this.z1 = this.b1 * x - this.a1 * y + this.z2
     this.z2 = this.b2 * x - this.a2 * y
@@ -92,8 +94,6 @@ export class Biquad {
 
   process(buf: Float32Array, n = buf.length): void {
     for (let i = 0; i < n; i++) buf[i] = this.tick(buf[i]!)
-    if (Math.abs(this.z1) < 1e-20) this.z1 = 0
-    if (Math.abs(this.z2) < 1e-20) this.z2 = 0
   }
 
   reset(): void {
