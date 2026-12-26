@@ -96,7 +96,7 @@ jobs:
         working-directory: web
       - run: npm run e2e:server -- --trace off
         working-directory: web
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-results
@@ -137,7 +137,7 @@ jobs:
           pactl set-default-sink virtual
       - run: npm run e2e:browsers -- --trace off ${{ matrix.projects }}
         working-directory: web
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: browser-results-${{ matrix.engine }}
