@@ -49,6 +49,7 @@ function useLivePitch(on: boolean, deviceId: string, onError: (e: InputError) =>
         stream.getTracks().forEach((t) => t.stop())
         return
       }
+      void ctx.resume() // Safari may keep it asleep until the microphone is allowed
       const an = ctx.createAnalyser()
       an.fftSize = 8192
       ctx.createMediaStreamSource(stream).connect(an)
