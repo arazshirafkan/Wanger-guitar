@@ -32,10 +32,10 @@ Eight synthetic sung notes, each 15 to 42 cents off, corrected to C major. "Off-
 | Mode | Remaining error (cents, mean) | Worst note | Movement inside notes (cents, std) | Off-harmonic energy (dB) | Speed vs real time |
 |---|---|---|---|---|---|
 | Input | 29.5 | 42.0 | 0.0 | -54.3 | – |
-| natural | 7.7 | 11.0 | 1.0 | -54.7 | 7.2× |
-| transparent | 2.9 | 4.1 | 0.2 | -54.1 | 8.2× |
-| strong | 0.1 | 0.2 | 0.0 | -54.1 | 8.4× |
-| hard | 0.1 | 0.2 | 0.0 | -54.1 | 8.3× |
+| natural | 7.7 | 11.0 | 1.0 | -54.7 | 7.7× |
+| transparent | 2.9 | 4.1 | 0.2 | -54.1 | 9.6× |
+| strong | 0.1 | 0.2 | 0.0 | -54.1 | 8.7× |
+| hard | 0.1 | 0.2 | 0.0 | -54.1 | 10.1× |
 
 ## Pitch correction, noisy voice
 
@@ -66,10 +66,10 @@ The effect declares 12.7 ms of delay; the measured onset delay was 12.6 ms. The 
 
 | Input offset (cents) | Remaining error (cents) | Movement (cents, std) | CPU of one core |
 |---|---|---|---|
-| -40 | 0.0 | 0.0 | 4.8% |
-| -20 | 0.0 | 0.0 | 6.9% |
-| 20 | 0.0 | 0.0 | 4.4% |
-| 40 | 0.0 | 0.0 | 4.2% |
+| -40 | 0.0 | 0.0 | 4.5% |
+| -20 | 0.0 | 0.0 | 3.5% |
+| 20 | 0.0 | 0.0 | 3.1% |
+| 40 | 0.0 | 0.0 | 3.8% |
 
 ## Timing analysis
 
@@ -121,8 +121,8 @@ Share of the time available for one 128-sample block (2.67 ms) that one core nee
 
 | Tracks | Effects on each track | Mean | 99th percentile |
 |---|---|---|---|
-| 8 | none | 1.5% | 2.6% |
-| 32 | none | 3.8% | 8.6% |
-| 4 | gate, overdrive, amp, cabinet, delay, reverb | 17.0% | 37.4% |
-| 8 | gate, overdrive, amp, cabinet, delay, reverb | 32.3% | 58.1% |
-| 16 | gate, overdrive, amp, cabinet, delay, reverb | 64.1% | 93.4% |
+| 8 | none | 1.4% | 2.2% |
+| 32 | none | 3.2% | 4.4% |
+| 4 | gate, overdrive, amp, cabinet, delay, reverb | 15.1% | 28.4% |
+| 8 | gate, overdrive, amp, cabinet, delay, reverb | 27.8% | 42.3% |
+| 16 | gate, overdrive, amp, cabinet, delay, reverb | 51.9% | 67.2% |

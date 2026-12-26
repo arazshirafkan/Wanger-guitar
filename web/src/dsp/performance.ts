@@ -1,10 +1,10 @@
 import { mod12 } from '@/lib/theory'
 import { frameLevels } from './cleanup'
 import { chordTemplate, chroma } from './harmony'
-import type { DetectedNote } from './pitch'
+import type { DetectedNote, PitchFrame } from './pitch'
 import { monophonicity, segmentNotes, trackPitch } from './pitch'
 import { detectOnsets, estimateTempo } from './rhythm'
-import { clamp, gainToDb, mean, median, std } from './util'
+import { clamp, gainToDb, hzToMidi, mean, median, std } from './util'
 
 export interface ExpectedNote {
   /** Seconds from the first beat after the count-in. */
@@ -64,7 +64,7 @@ export interface NoteResult {
   time: number
   midis: number[]
   status: 'hit' | 'wrongPitch' | 'missed' | 'unverified'
-  /** ms, positive = late, after removing the constant latency offset. */
+  /** ms, positive = late, after removing the constant latency offset; null when missed or slurred (no attack to time). */
   errorMs: number | null
   playedMidi: number | null
 }
@@ -136,14 +136,55 @@ export function analyzePerformance(
     usable: onsets.length >= 3,
   }
   if (!r.usable) return r
-  if (opts.expected?.length) againstScore(x, sr, r, opts)
+  if (opts.expected?.length) againstScore(x, sr, r, opts, frames)
   else freeForm(x, sr, r)
   common(x, sr, r)
   r.problems = mergeProblems(r.problems)
   return r
 }
 
-function againstScore(x: Float32Array, sr: number, r: PerformanceReport, opts: AnalyzeOptions): void {
+/**
+ * Share of the pitched frames in a stretch that sound the wanted note, octaves included. Other strings ringing on
+ * can own the median pitch of a correct note, so the median alone is not enough to call it wrong.
+ */
+function sounding(frames: PitchFrame[], midi: number, from: number, to: number): number {
+  let on = 0
+  let all = 0
+  for (const f of frames) {
+    if (f.time < from || f.time > to || !f.hz) continue
+    all++
+    const d = Math.abs(hzToMidi(f.hz) - midi)
+    if (d < 0.6 || Math.abs(d - 12) < 0.4) on++
+  }
+  return all > 3 ? on / all : 0
+}
+
+/** A hammer-on, pull-off or slide changes the pitch without a new attack: find where the wanted note begins. */
+function slurredInto(frames: PitchFrame[], midi: number, at: number, win: number): number | null {
+  let run = 0
+  let other = false
+  for (const f of frames) {
+    if (f.time < at - win - 0.05) continue
+    if (f.time > at + win + 0.05) break
+    if (f.hz && Math.abs(hzToMidi(f.hz) - midi) < 0.5) {
+      // the same note still ringing from before is not a new one
+      if (other && ++run >= SLUR_FRAMES) return f.time - 0.008 * (SLUR_FRAMES - 1)
+    } else {
+      run = 0
+      if (f.hz) other = true
+    }
+  }
+  return null
+}
+const SLUR_FRAMES = 5
+
+function againstScore(
+  x: Float32Array,
+  sr: number,
+  r: PerformanceReport,
+  opts: AnalyzeOptions,
+  frames: PitchFrame[],
+): void {
   const exp = opts.expected!
   const t0 = opts.startAt ?? 0
   const times = exp.map((e) => t0 + e.time)
@@ -181,6 +222,14 @@ function againstScore(x: Float32Array, sr: number, r: PerformanceReport, opts: A
   let missed = 0
   exp.forEach((e, i) => {
     const j = pairs[i]!
+    const slur =
+      j < 0 && e.midis.length === 1 ? slurredInto(frames, e.midis[0]!, times[i]! + base, win) : null
+    if (slur !== null) {
+      checked++
+      right++
+      r.notes.push({ time: slur, midis: e.midis, status: 'hit', errorMs: null, playedMidi: e.midis[0]! })
+      return
+    }
     if (j < 0) {
       missed++
       r.notes.push({
@@ -221,7 +270,8 @@ function againstScore(x: Float32Array, sr: number, r: PerformanceReport, opts: A
         checked++
         // octave confusions are an estimator artefact on low strings, not a wrong fret
         const d = Math.abs(n.midi - e.midis[0]!)
-        const ok = d < 0.6 || Math.abs(d - 12) < 0.4
+        const end = on + clamp(e.duration, 0.12, 0.6)
+        const ok = d < 0.6 || Math.abs(d - 12) < 0.4 || sounding(frames, e.midis[0]!, on + 0.03, end) > 0.35
         if (ok) right++
         else r.problems.push({ start: on - 0.1, end: on + 0.4, kind: 'pitch', severity: 0.7 })
         status = ok ? 'hit' : 'wrongPitch'
