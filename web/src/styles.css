@@ -1,0 +1,172 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/archivo/standard.css';
+@import '@fontsource-variable/vazirmatn/index.css';
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-rec: var(--rec);
+  --color-warn: var(--warn);
+  --color-info: var(--info);
+  --font-sans: var(--font-ui);
+  --radius-md: 5px;
+  --radius-lg: 7px;
+}
+
+:root {
+  --font-ui: 'Archivo Variable', 'Vazirmatn Variable', system-ui, sans-serif;
+  --bg: #16191a;
+  --surface: #1d2122;
+  --raised: #272d2e;
+  --line: #394142;
+  --text: #e9ebe8;
+  --muted: #a3adab;
+  --accent: #86cdb2;
+  --accent-ink: #0d1f18;
+  --rec: #f0745f;
+  --warn: #e2b25c;
+  --info: #8bb8d6;
+  --t0: #86cdb2;
+  --t1: #e2b25c;
+  --t2: #ef8570;
+  --t3: #8bb8d6;
+  --t4: #e3a3ac;
+  --t5: #b9a7dd;
+  --t6: #b3c26d;
+  --t7: #d3c5a5;
+  color-scheme: dark;
+}
+[data-theme='light'] {
+  --bg: #e9ece8;
+  --surface: #f6f8f4;
+  --raised: #ffffff;
+  --line: #c3cbc5;
+  --text: #1a2021;
+  --muted: #505b59;
+  --accent: #1c7154;
+  --accent-ink: #ffffff;
+  --rec: #b83823;
+  --warn: #80570a;
+  --info: #245f86;
+  color-scheme: light;
+}
+[lang='fa'] {
+  --font-ui: 'Vazirmatn Variable', 'Archivo Variable', system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  [lang='fa'] body {
+    line-height: 1.8;
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 640;
+    font-stretch: 112%;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  [lang='fa'] :is(h1, h2, h3) {
+    line-height: 1.5;
+  }
+  button,
+  select,
+  a,
+  label {
+    touch-action: manipulation;
+  }
+  button:not(:disabled),
+  select,
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+}
+
+@layer components {
+  .field {
+    @apply h-9 rounded-md border border-line bg-bg px-2.5 text-sm;
+  }
+  textarea.field {
+    @apply h-auto py-2;
+  }
+  .panel {
+    @apply rounded-lg border border-line bg-surface;
+  }
+  /* numbers, note names and signal units read left to right in every language */
+  .ltr {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+input[type='range'].slider {
+  appearance: none;
+  height: 20px;
+  background: transparent;
+  width: 100%;
+}
+input[type='range'].slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+}
+input[type='range'].slider::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+}
+input[type='range'].slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+input[type='range'].slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

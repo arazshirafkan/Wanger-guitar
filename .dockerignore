@@ -1,0 +1,15 @@
+**
+!web
+!api
+web/node_modules
+web/dist
+web/test-results
+web/playwright-report
+web/e2e
+web/e2e-server
+api/.venv
+api/data
+api/tests
+**/.env
+**/__pycache__
+**/.*_cache

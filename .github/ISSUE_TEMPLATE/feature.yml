@@ -1,0 +1,11 @@
+name: Idea
+description: Something that would help you play, record or learn
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes: { label: What are you trying to do, description: The musical goal matters more than the button. }
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes: { label: How it could work }
