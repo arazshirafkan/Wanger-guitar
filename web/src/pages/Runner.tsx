@@ -4,7 +4,7 @@ import { Link, useParams, useSearchParams } from 'react-router'
 import { exerciseBeats, exerciseById, expectedNotes, parseTab, tuningFor } from '@/content/exercises'
 import type { PerformanceReport } from '@/dsp/performance'
 import { makeProject, makeRegion, makeTrack } from '@/engine/factory'
-import { host, InputError } from '@/engine/host'
+import { host, InputError, OutputError } from '@/engine/host'
 import { useFormat, useT } from '@/i18n'
 import type { AssetMeta } from '@/lib/db'
 import { nextTempo } from '@/lib/dna'
@@ -105,7 +105,7 @@ export default function Runner() {
       if (err instanceof InputError) setError(err)
       else {
         logError(err)
-        toast(t('runner.failed'), 'error')
+        toast(t(err instanceof OutputError ? 'output.silent' : 'runner.failed'), 'error')
       }
       go('idle')
     }

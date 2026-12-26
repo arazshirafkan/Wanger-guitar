@@ -129,6 +129,13 @@ jobs:
         working-directory: web
       - run: npm run build
         working-directory: web
+      # Firefox needs a sound output to exist; the runner has none
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y --no-install-recommends pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=virtual
+          pactl set-default-sink virtual
       - run: npm run e2e:browsers -- --trace off ${{ matrix.projects }}
         working-directory: web
       - uses: actions/upload-artifact@v6

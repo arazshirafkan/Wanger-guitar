@@ -14,6 +14,14 @@ export class InputError extends Error {
   }
 }
 
+/** The browser did not start playing, usually because there is no speaker or headphone. */
+export class OutputError extends Error {
+  constructor() {
+    super('Audio output did not start')
+  }
+}
+const RESUME_MS = 5000
+
 export interface InputInfo {
   label: string
   deviceId: string
@@ -27,6 +35,7 @@ export interface InputInfo {
 class AudioHost {
   ctx: AudioContext | null = null
   private node: AudioWorkletNode | null = null
+  private opening: AudioContext | null = null
   private starting: Promise<void> | null = null
   private stream: MediaStream | null = null
   private source: MediaStreamAudioSourceNode | null = null
@@ -63,9 +72,27 @@ class AudioHost {
       this.starting = null
       throw e
     })
+    // Safari only lets sound start inside the tap itself, so this must not wait for the worklet to load
+    const running = this.resume()
+    running.catch(() => undefined) // reported below, unless loading fails first
     await this.starting
-    if (this.ctx!.state !== 'running') await this.ctx!.resume()
+    await running
     if (sinkId !== undefined) await this.setOutput(sinkId)
+  }
+
+  private async resume(): Promise<void> {
+    const ctx = this.opening ?? this.ctx
+    if (!ctx || ctx.state === 'running') return
+    let timer: ReturnType<typeof setTimeout> | undefined
+    try {
+      await Promise.race([
+        ctx.resume(),
+        // without a sound output the browser leaves this pending for ever
+        new Promise((_, no) => (timer = setTimeout(() => no(new OutputError()), RESUME_MS))),
+      ])
+    } finally {
+      clearTimeout(timer)
+    }
   }
 
   private async boot(sampleRate: number): Promise<void> {
@@ -75,7 +102,12 @@ class AudioHost {
       ...(this.nativeRate ? {} : { sampleRate }),
       latencyHint: 'interactive',
     })
-    await ctx.audioWorklet.addModule(workletUrl)
+    this.opening = ctx
+    try {
+      await ctx.audioWorklet.addModule(workletUrl)
+    } finally {
+      this.opening = null
+    }
     const node = new AudioWorkletNode(ctx, 'wanger-studio', {
       numberOfInputs: 1,
       numberOfOutputs: 1,

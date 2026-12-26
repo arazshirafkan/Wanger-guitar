@@ -1217,6 +1217,7 @@ export const messages = {
   'transport.metronome': ['Metronome', 'مترونوم'],
   'transport.countIn': ['Count-in', 'شمارش ورود'],
   'transport.noTrack': ['Arm an audio track to record.', 'برای ضبط، یک ترک صوتی را آماده کنید.'],
+  'output.silent': ['Sound did not start. Check that a speaker or headphones are connected, then try again.', 'صدا شروع نشد. بررسی کنید بلندگو یا هدفون وصل باشد و دوباره امتحان کنید.'],
   'transport.failed': ['Audio could not start. Check the output device and try again.', 'صدا شروع نشد. دستگاه خروجی را بررسی و دوباره امتحان کنید.'],
 
   'tuner.title': ['Tuner', 'کوک‌کن'],
