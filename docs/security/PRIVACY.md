@@ -22,9 +22,10 @@ A server is run by you or someone you trust; the project operates none. It store
 | Uploads outside any project | The job that needed them ends; otherwise removed at the next clean-up after one day |
 | Stem and conversion results | 24 hours |
 | Sessions | 30 days |
+| Reset and confirmation links | One hour and one day, stored as hashes |
 | AI requests | Time, model and length only, never the text |
 
-You can export everything as JSON, download each recording, and delete the account with all files at once. Backups made by the operator are the operator's responsibility.
+You can export everything as JSON, download each recording, and delete the account with all files at once. If the operator set up email, your address passes through their mail provider when a link is sent. Backups made by the operator are the operator's responsibility.
 
 ## AI
 
@@ -39,5 +40,7 @@ Splitting on the device uploads nothing. Splitting on a server uploads that one 
 ## Microphone
 
 Used only while you record, tune or measure latency. The browser shows when it is active.
+
+The app shows this in short form under Settings → Privacy, with the operator's name when a server is connected.
 
 *This page describes the software. It is not legal advice; whoever offers a public server needs their own privacy notice.*

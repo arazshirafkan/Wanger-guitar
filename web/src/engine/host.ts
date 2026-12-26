@@ -37,6 +37,8 @@ class AudioHost {
   private project: Project | null = null
   private writer: RecordingWriter | null = null
   private recordedAt = 0
+  /** Set when the browser refuses an input whose rate differs from the context's; see `openInput`. */
+  private nativeRate = false
   private onRecorded: (() => void) | null = null
   private readonly meterSubs = new Set<(m: Meters) => void>()
   private readonly inputLost = new Set<() => void>()
@@ -56,7 +58,7 @@ class AudioHost {
 
   /** Must first be called from a user gesture, as browsers require. */
   async start(sampleRate = 48000, sinkId?: string): Promise<void> {
-    if (this.ctx && this.ctx.sampleRate !== sampleRate) await this.dispose()
+    if (this.ctx && !this.nativeRate && this.ctx.sampleRate !== sampleRate) await this.dispose()
     this.starting ??= this.boot(sampleRate).catch((e: unknown) => {
       this.starting = null
       throw e
@@ -69,7 +71,10 @@ class AudioHost {
   private async boot(sampleRate: number): Promise<void> {
     if (typeof AudioWorkletNode === 'undefined')
       throw new Error('AudioWorklet is not available in this browser')
-    const ctx = new AudioContext({ sampleRate, latencyHint: 'interactive' })
+    const ctx = new AudioContext({
+      ...(this.nativeRate ? {} : { sampleRate }),
+      latencyHint: 'interactive',
+    })
     await ctx.audioWorklet.addModule(workletUrl)
     const node = new AudioWorkletNode(ctx, 'wanger-studio', {
       numberOfInputs: 1,
@@ -212,8 +217,22 @@ class AudioHost {
       this.closeInput()
       for (const f of this.inputLost) f()
     })
+    try {
+      this.source = this.ctx!.createMediaStreamSource(s)
+    } catch (e) {
+      if (!(e instanceof DOMException && e.name === 'NotSupportedError') || this.nativeRate) {
+        for (const t of s.getTracks()) t.stop()
+        throw e
+      }
+      // Firefox does not resample inputs. Run at the device's own rate instead: everything on the timeline is
+      // kept in seconds, and project audio is resampled when it is loaded.
+      this.nativeRate = true
+      await this.dispose()
+      await this.start()
+      if (this.project) await this.loadAssets(this.project)
+      this.source = this.ctx!.createMediaStreamSource(s)
+    }
     this.stream = s
-    this.source = this.ctx!.createMediaStreamSource(s)
     this.source.connect(this.node!)
     this.post({ type: 'input', mode: o.mode })
     this.input = {

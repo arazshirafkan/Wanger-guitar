@@ -15,6 +15,9 @@ Unreleased recordings, accounts, the server's AI key and its computing time.
 | Stolen password database | Argon2id; only hashes of session tokens are stored | Yes |
 | Guessing passwords | Limits per address and per account | Yes |
 | Learning which emails exist | Sign-in answers the same way. Registration and sharing do reveal it | Partly |
+| Stolen or guessed reset link | Random, stored as a hash, works once for an hour, ends every session; the token stays out of server logs | Yes |
+| Someone registering a moderator's address | Rights need a confirmed address | Yes |
+| Harmful community presets | Hidden after five reports; moderators keep or delete them | Yes |
 | Cross-site requests | SameSite=Lax cookie plus a required custom header | Yes |
 | Script injection | React escaping, strict CSP without inline scripts | Browser tests run under the CSP |
 | Malicious audio files | Type check by content, size limits while streaming, served only as downloads, ffmpeg limited to local files and run without a shell | Yes, except ffmpeg flaws |
@@ -27,12 +30,11 @@ Unreleased recordings, accounts, the server's AI key and its computing time.
 
 ## Known gaps
 
-- No email is sent, so there is **no password reset and no address verification**. A forgotten password means a new account; data on the device is unaffected.
+- Without SMTP settings the server cannot reset passwords. With them it can, and accounts work before the address is confirmed.
 - No second factor.
 - An AI key entered in the browser is stored unencrypted in `localStorage`. Prefer the server's proxy.
 - Audio on the server is not encrypted by the application. Use an encrypted disk.
 - The CSP lets the app connect to any HTTPS address, because the player may choose an AI endpoint.
 - ffmpeg and Demucs run in the same container as the API. For a public server, run the worker separately.
-- Community presets are hidden after five reports; there is no moderation screen.
 - GitHub Actions are pinned to major versions, not commit hashes.
 - pip-audit cannot check the PyTorch CPU builds, which come from PyTorch's own index.

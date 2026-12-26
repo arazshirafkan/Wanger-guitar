@@ -11,6 +11,8 @@ export async function ready(page: Page, o: Record<string, unknown> = {}): Promis
       !/api\/meta|Failed to load resource/.test(m.text() + m.location().url) &&
       errors.push(m.text()),
   )
+  if (process.env.CI)
+    page.on('console', (m) => m.type() === 'error' && console.log('page:', m.text(), m.location().url))
   // Playwright's WebKit has no microphone, so there the page is given a generated one; everything after the
   // permission prompt is the app's own code. Chromium and Firefox use their built-in fake devices.
   if (page.context().browser()?.browserType().name() === 'webkit') await page.addInitScript(fakeMicrophone)
