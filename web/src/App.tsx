@@ -48,6 +48,8 @@ const Projects = lazy(() => import('./pages/Projects'))
 const Presets = lazy(() => import('./pages/Presets'))
 const Community = lazy(() => import('./pages/Community'))
 const Profile = lazy(() => import('./pages/Profile'))
+const AccountLink = lazy(() => import('./pages/AccountLink'))
+const Privacy = lazy(() => import('./pages/Privacy'))
 const SettingsPage = lazy(() => import('./pages/SettingsPage'))
 const Assistant = lazy(() => import('./ui/Assistant'))
 
@@ -261,6 +263,8 @@ export function App() {
           <Route path="presets" element={<Presets />} />
           <Route path="community" element={<Community />} />
           <Route path="profile" element={<Profile />} />
+          <Route path="account/:purpose" element={<AccountLink />} />
+          <Route path="privacy" element={<Privacy />} />
           <Route path="settings" element={<SettingsPage />} />
           <Route path="*" element={<NotFound />} />
         </Route>

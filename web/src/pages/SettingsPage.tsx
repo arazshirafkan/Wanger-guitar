@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { useLocation } from 'react-router'
 import { canChooseOutput, host, InputError, listDevices } from '@/engine/host'
 import { LANGS, useFormat, useT } from '@/i18n'
@@ -436,6 +437,9 @@ function Data() {
         </div>
       )}
       <p className="mt-6 text-[13px] text-muted">{t('data.licences')}</p>
+      <Link to="/privacy" className="mt-2 inline-block text-sm text-accent underline">
+        {t('privacy.title')}
+      </Link>
     </Section>
   )
 }

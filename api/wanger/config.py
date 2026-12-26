@@ -1,5 +1,6 @@
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -21,6 +22,20 @@ class Settings(BaseSettings):
     session_days: int = 30
     login_attempts_per_minute: int = 10
 
+    # Email is only for password resets and address checks. Any SMTP provider works; without it both are off.
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_security: Literal["starttls", "tls", "none"] = "starttls"
+    smtp_user: str = ""
+    smtp_password: SecretStr = SecretStr("")
+    mail_from: str = ""
+    public_url: str = ""  # address of the web app, used in links; never taken from the request
+    admin_emails: list[str] = Field(default_factory=list)  # may review reported presets once verified
+
+    # Shown on the privacy page, so people know who runs this server
+    operator_name: str = ""
+    operator_contact: str = ""
+
     max_upload_bytes: int = 400 * 1024 * 1024
     max_document_bytes: int = 8 * 1024 * 1024
     user_quota_bytes: int = 2 * 1024**3
@@ -35,6 +50,10 @@ class Settings(BaseSettings):
     ai_model: str = ""
     ai_api_key: SecretStr = SecretStr("")
     ai_daily_limit: int = 50
+
+    @property
+    def mail_enabled(self) -> bool:
+        return bool(self.smtp_host and self.mail_from and self.public_url)
 
 
 @lru_cache

@@ -4,6 +4,7 @@ import { db, loadPcm, saveAsset } from './db'
 import { projectAssetIds } from '@/engine/mixer'
 import type { Project } from '@/engine/types'
 import { parseProject, saveProject } from './projects'
+import { useSettings } from './settings'
 import { decodeWav, encodeWav } from './wav'
 
 export class ApiError extends Error {
@@ -21,6 +22,9 @@ export interface ServerInfo {
   stems: string | null
   transcode: boolean
   ai: boolean
+  mail: boolean
+  operator: string
+  contact: string
   maxUploadBytes: number
 }
 export interface Me {
@@ -29,6 +33,8 @@ export interface Me {
   name: string
   storageUsed: number
   storageQuota: number
+  verified: boolean
+  admin: boolean
 }
 export interface SharedPreset {
   id: string
@@ -41,6 +47,13 @@ export interface SharedPreset {
   installs: number
   mine: boolean
   createdAt: number
+}
+export interface ReportedPreset extends Pick<
+  SharedPreset,
+  'id' | 'name' | 'description' | 'target' | 'effects' | 'author'
+> {
+  hidden: boolean
+  reports: Record<string, number>
 }
 export interface RemoteProject {
   id: string
@@ -128,7 +141,12 @@ export const useServer = create<Server>((set, get) => ({
     set({ me: await api<Me>('/auth/login', { method: 'POST', json: { email, password } }) })
   },
   async register(email, password, name) {
-    set({ me: await api<Me>('/auth/register', { method: 'POST', json: { email, password, name } }) })
+    set({
+      me: await api<Me>('/auth/register', {
+        method: 'POST',
+        json: { email, password, name, lang: useSettings.getState().lang },
+      }),
+    })
   },
   async logout() {
     await api('/auth/logout', { method: 'POST' })

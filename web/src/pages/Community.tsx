@@ -2,11 +2,11 @@ import { Download, Flag, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { effectDef, sanitizeParams } from '@/engine/effects'
 import { useT } from '@/i18n'
-import type { SharedPreset } from '@/lib/api'
+import type { ReportedPreset, SharedPreset } from '@/lib/api'
 import { api, useServer } from '@/lib/api'
 import { useLibrary } from '@/store/library'
 import { Account } from '@/ui/Account'
-import { Button, confirmDialog, Empty, Notice, Page, Section, Segmented, toast } from '@/ui/kit'
+import { Button, confirmDialog, Dialog, Empty, Notice, Page, Section, Segmented, toast } from '@/ui/kit'
 import { PresetRow, usePreview } from './Presets'
 import { apiMessage } from './Projects'
 
@@ -17,6 +17,7 @@ export default function Community() {
   const [error, setError] = useState<unknown>(null)
   const [target, setTarget] = useState<'guitar' | 'vocal'>('guitar')
   const [q, setQ] = useState('')
+  const [reporting, setReporting] = useState<SharedPreset | null>(null)
   const [playing, preview] = usePreview()
   const save = useLibrary((s) => s.savePreset)
   useEffect(() => void probe(), [probe])
@@ -125,18 +126,7 @@ export default function Community() {
                   </Button>
                 ) : (
                   me && (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() =>
-                        api(`/community/presets/${p.id}/report`, {
-                          method: 'POST',
-                          json: { reason: 'inappropriate' },
-                        })
-                          .then(() => toast(t('community.reported')))
-                          .catch(fail)
-                      }
-                    >
+                    <Button size="sm" variant="ghost" onClick={() => setReporting(p)}>
                       <Flag className="size-3.5" />
                       {t('community.report')}
                     </Button>
@@ -147,6 +137,98 @@ export default function Community() {
           </ul>
         </Section>
       )}
+      {me?.admin && <Moderation onChange={load} />}
+      <Dialog open={!!reporting} onClose={() => setReporting(null)} title={t('report.title')}>
+        <div className="flex flex-col items-start gap-2">
+          {(['inappropriate', 'spam', 'broken'] as const).map((reason) => (
+            <Button
+              key={reason}
+              onClick={() => {
+                const id = reporting!.id
+                setReporting(null)
+                api(`/community/presets/${id}/report`, { method: 'POST', json: { reason } })
+                  .then(() => toast(t('community.reported')))
+                  .catch(fail)
+              }}
+            >
+              {t(`report.${reason}`)}
+            </Button>
+          ))}
+        </div>
+      </Dialog>
     </Page>
+  )
+}
+
+/** Only for addresses the operator listed as administrators. */
+function Moderation({ onChange }: { onChange: () => void }) {
+  const t = useT()
+  const [list, setList] = useState<ReportedPreset[] | null>(null)
+  const [playing, preview] = usePreview()
+  const fail = (e: unknown) => toast(t(apiMessage(e)), 'error')
+  const load = useCallback(() => {
+    api<ReportedPreset[]>('/community/moderation')
+      .then((l) =>
+        setList(
+          l.map((p) => ({
+            ...p,
+            effects: p.effects
+              .filter((e) => effectDef(e.type))
+              .map((e) => ({ ...e, params: sanitizeParams(e.type, e.params) })),
+          })),
+        ),
+      )
+      .catch((e: unknown) => toast(t(apiMessage(e)), 'error'))
+  }, [t])
+  useEffect(load, [load])
+  const act = (id: string, method: 'POST' | 'DELETE') =>
+    api(`/community/moderation/${id}${method === 'POST' ? '/approve' : ''}`, { method })
+      .then(() => {
+        load()
+        onChange()
+      })
+      .catch(fail)
+  return (
+    <Section title={t('mod.title')}>
+      {list && !list.length && <p className="text-sm text-muted">{t('mod.empty')}</p>}
+      <ul className="divide-y divide-line">
+        {list?.map((p) => (
+          <PresetRow
+            key={p.id}
+            p={{ ...p, category: 'mine' }}
+            playing={playing === p.id}
+            onPlay={() => preview(p.id, p)}
+          >
+            <span className="self-center text-[13px] text-muted">
+              {p.hidden && `${t('mod.hidden')} · `}
+              {Object.entries(p.reports)
+                .map(([r, n]) => `${t(`report.${r as 'spam'}`)}: ${n}`)
+                .join(' · ')}
+            </span>
+            <Button
+              size="sm"
+              aria-label={t('mod.keepLabel', { n: p.name })}
+              onClick={() => void act(p.id, 'POST')}
+            >
+              {t('mod.keep')}
+            </Button>
+            <Button
+              size="sm"
+              variant="danger"
+              onClick={() =>
+                void confirmDialog({
+                  title: t('mod.delete'),
+                  body: p.name,
+                  action: t('common.delete'),
+                  danger: true,
+                }).then((ok) => (ok ? act(p.id, 'DELETE') : undefined))
+              }
+            >
+              {t('common.delete')}
+            </Button>
+          </PresetRow>
+        ))}
+      </ul>
+    </Section>
   )
 }

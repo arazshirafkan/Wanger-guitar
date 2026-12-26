@@ -113,6 +113,9 @@ def create_app() -> FastAPI:
             "stems": conf.stems_model if stems_available() else None,
             "transcode": transcode_available(),
             "ai": bool(conf.ai_base_url and conf.ai_model),
+            "mail": conf.mail_enabled,
+            "operator": conf.operator_name,
+            "contact": conf.operator_contact,
             "maxUploadBytes": conf.max_upload_bytes,
         }
 

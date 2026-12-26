@@ -1,9 +1,10 @@
-from datetime import datetime
-from typing import Any
+import secrets
+from datetime import datetime, timedelta
+from typing import Any, Literal
 
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
-from fastapi import APIRouter, Request, Response
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, Response
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
@@ -18,12 +19,15 @@ from ..deps import (
     client_ip,
     error,
     hit,
+    is_admin,
     start_session,
     token_hash,
     used_bytes,
 )
+from ..mail import send_link
 from ..models import (
     Asset,
+    EmailToken,
     Job,
     PracticeRow,
     Profile,
@@ -33,6 +37,7 @@ from ..models import (
     SharedPreset,
     User,
     UserSession,
+    now,
 )
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -47,7 +52,34 @@ class Login(BaseModel):
     password: str = Field(min_length=1, max_length=200)
 
 
+Lang = Literal["en", "fa"]
+
+
+class Forgot(BaseModel):
+    email: EmailStr
+    lang: Lang = "en"
+
+
+class Reset(BaseModel):
+    token: str = Field(min_length=20, max_length=100)
+    password: str = Field(min_length=1, max_length=200)
+
+
+class Verify(BaseModel):
+    token: str = Field(min_length=20, max_length=100)
+
+
+class ChangePassword(BaseModel):
+    current: str = Field(min_length=1, max_length=200)
+    password: str = Field(min_length=1, max_length=200)
+
+
+class LangIn(BaseModel):
+    lang: Lang = "en"
+
+
 class Register(Login):
+    lang: Lang = "en"
     name: str = Field("", max_length=60)
 
 
@@ -57,6 +89,8 @@ class MeOut(BaseModel):
     name: str
     storageUsed: int
     storageQuota: int
+    verified: bool
+    admin: bool
 
 
 def me_out(db: Db, conf: Conf, user: User) -> MeOut:
@@ -67,17 +101,64 @@ def me_out(db: Db, conf: Conf, user: User) -> MeOut:
         name=p.display_name if p else "",
         storageUsed=used_bytes(db, user.id),
         storageQuota=conf.user_quota_bytes,
+        verified=user.verified_at is not None,
+        admin=is_admin(conf, user),
     )
 
 
+def check_password(password: str, email: str) -> None:
+    if len(password) < 10 or password.lower() in COMMON or password.lower() == email:
+        raise error(422, "weak-password")
+
+
+def new_link(db: Db, user: User, purpose: str, life: timedelta) -> str:
+    """A fresh link replaces earlier ones of its kind."""
+    token = secrets.token_urlsafe(32)
+    db.execute(
+        delete(EmailToken).where(
+            (EmailToken.expires_at < now())
+            | ((EmailToken.user_id == user.id) & (EmailToken.purpose == purpose))
+        )
+    )
+    db.add(
+        EmailToken(token_hash=token_hash(token), user_id=user.id, purpose=purpose, expires_at=now() + life)
+    )
+    db.commit()
+    return token
+
+
+def use_link(db: Db, token: str, purpose: str) -> User:
+    """Deleting first makes a link work once, even for two requests at the same moment."""
+    uid = db.scalar(
+        delete(EmailToken)
+        .where(
+            EmailToken.token_hash == token_hash(token),
+            EmailToken.purpose == purpose,
+            EmailToken.expires_at > now(),
+        )
+        .returning(EmailToken.user_id)
+    )
+    user = db.get(User, uid) if uid else None
+    if user is None:
+        raise error(400, "bad-link")
+    return user
+
+
+def send_verify(db: Db, conf: Conf, tasks: BackgroundTasks, user: User, lang: str) -> None:
+    if conf.mail_enabled and user.verified_at is None:
+        token = new_link(db, user, "verify", timedelta(days=1))
+        tasks.add_task(send_link, conf, user.email, "verify", lang, token)
+
+
 @router.post("/register", status_code=201)
-def register(body: Register, request: Request, response: Response, db: Db, conf: Conf) -> MeOut:
+def register(
+    body: Register, request: Request, response: Response, db: Db, conf: Conf, tasks: BackgroundTasks
+) -> MeOut:
     if not conf.registration:
         raise error(403, "forbidden")
     hit(db, f"register:{client_ip(request, conf)}", conf.login_attempts_per_minute)
     email = body.email.lower()
-    if len(body.password) < 10 or body.password.lower() in COMMON or body.password.lower() == email:
-        raise error(422, "weak-password")
+    check_password(body.password, email)
     user = User(email=email, password_hash=hasher.hash(body.password))
     db.add(user)
     try:
@@ -86,6 +167,67 @@ def register(body: Register, request: Request, response: Response, db: Db, conf:
         db.rollback()
         raise error(409, "email-taken") from None
     db.add(Profile(user_id=user.id, display_name=body.name.strip()))
+    start_session(db, conf, user, response)
+    send_verify(db, conf, tasks, user, body.lang)
+    return me_out(db, conf, user)
+
+
+@router.post("/forgot", status_code=204)
+def forgot(body: Forgot, request: Request, db: Db, conf: Conf, tasks: BackgroundTasks) -> None:
+    """Answers the same whether or not the address has an account."""
+    if not conf.mail_enabled:
+        raise error(503, "no-mail")
+    email = body.email.lower()
+    hit(db, f"forgot:{client_ip(request, conf)}", conf.login_attempts_per_minute)
+    user = db.scalar(select(User).where(User.email == email))
+    if user is None:
+        return
+    try:
+        hit(db, f"mail:{user.id}", 3, 3600)
+    except HTTPException:
+        return  # telling the caller would reveal that the account exists
+    token = new_link(db, user, "reset", timedelta(hours=1))
+    tasks.add_task(send_link, conf, user.email, "reset", body.lang, token)
+
+
+@router.post("/reset")
+def reset(body: Reset, request: Request, response: Response, db: Db, conf: Conf) -> MeOut:
+    hit(db, f"reset:{client_ip(request, conf)}", conf.login_attempts_per_minute)
+    user = use_link(db, body.token, "reset")
+    check_password(body.password, user.email)  # a weak password rolls back, so the link stays usable
+    user.password_hash = hasher.hash(body.password)
+    user.verified_at = user.verified_at or now()  # the link proves the address
+    db.execute(delete(UserSession).where(UserSession.user_id == user.id))
+    start_session(db, conf, user, response)
+    return me_out(db, conf, user)
+
+
+@router.post("/verify", status_code=204)
+def verify(body: Verify, request: Request, db: Db, conf: Conf) -> None:
+    hit(db, f"reset:{client_ip(request, conf)}", conf.login_attempts_per_minute)
+    use_link(db, body.token, "verify").verified_at = now()
+    db.commit()
+
+
+@router.post("/verify/send", status_code=204)
+def verify_send(body: LangIn, db: Db, conf: Conf, user: Me, tasks: BackgroundTasks) -> None:
+    if not conf.mail_enabled:
+        raise error(503, "no-mail")
+    hit(db, f"mail:{user.id}", 3, 3600)
+    send_verify(db, conf, tasks, user, body.lang)
+
+
+@router.put("/password")
+def change_password(body: ChangePassword, response: Response, db: Db, conf: Conf, user: Me) -> MeOut:
+    """Signs out every other device."""
+    hit(db, f"login:{token_hash(user.email).hex()[:32]}", conf.login_attempts_per_minute)
+    try:
+        hasher.verify(user.password_hash, body.current)
+    except (VerificationError, InvalidHashError):
+        raise error(403, "wrong-password") from None
+    check_password(body.password, user.email)
+    user.password_hash = hasher.hash(body.password)
+    db.execute(delete(UserSession).where(UserSession.user_id == user.id))
     start_session(db, conf, user, response)
     return me_out(db, conf, user)
 
