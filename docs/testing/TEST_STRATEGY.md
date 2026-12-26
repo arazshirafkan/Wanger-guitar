@@ -2,7 +2,7 @@
 
 | Layer | Tool | Command | Covers |
 |---|---|---|---|
-| Signal processing and logic | Vitest, 138 tests | `npm test` in `web/` | Synthetic signals with known answers, engine, edits, project format, plans, theory, translations |
+| Signal processing and logic | Vitest, 139 tests | `npm test` in `web/` | Synthetic signals with known answers, engine, edits, project format, plans, theory, translations |
 | Interface | Playwright, 18 tests | `npm run e2e` | Every page and editor panel in both languages and themes, on desktop and phone sizes: accessibility rules (axe, WCAG A and AA), console errors, sideways scrolling. Recording from a fake microphone, editing, pitch correction, covers, exports checked with ffprobe and ffmpeg |
 | App with server | Playwright, 3 tests | `npm run e2e:server` | Two people: upload, share, conflict, community, account deletion |
 | Server | Pytest, 33 tests | `uv run pytest` in `api/` | Access rules, sessions, limits, uploads, jobs, AI proxy, migrations; on SQLite and PostgreSQL |

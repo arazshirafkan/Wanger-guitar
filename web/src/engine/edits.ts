@@ -299,14 +299,22 @@ export function compTake(t: Track, takeId: string, from: number, to: number): Tr
   return { ...t, regions: [...kept, { ...part, id: uid() }] }
 }
 
+/** A shorter overlap than this is two takes meeting, not one replacing the other. */
+const JOIN = 0.1
+
 /** Place a new recording; anything it covers becomes an alternative take. */
 export function addRecording(t: Track, r: Region): Track {
-  const overlaps = (q: Region) => q.start < r.start + r.duration - EPS && q.start + q.duration > r.start + EPS
-  return {
-    ...t,
-    regions: [...t.regions.filter((q) => !overlaps(q)), r],
-    takes: [...t.takes, ...t.regions.filter(overlaps)],
+  const regions: Region[] = []
+  const covered: Region[] = []
+  for (const q of t.regions) {
+    const over = q.start + q.duration - r.start
+    if (over <= EPS || q.start >= r.start + r.duration - EPS) regions.push(q)
+    else if (over < JOIN && q.duration > 2 * JOIN) {
+      const duration = q.duration - over
+      regions.push({ ...q, duration, fadeOut: Math.max(0, Math.min(q.fadeOut, duration - q.fadeIn)) })
+    } else covered.push(q)
   }
+  return { ...t, regions: [...regions, r], takes: [...t.takes, ...covered] }
 }
 
 export type SnapMode = 'off' | 'bar' | 'beat' | '1/8' | '1/16' | 'marker'

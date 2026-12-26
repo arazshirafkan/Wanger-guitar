@@ -101,6 +101,14 @@ describe('non-destructive edits', () => {
     const u = E.chooseTake(t, 'a')
     expect([u.regions.map((r) => r.id), u.takes.map((r) => r.id)]).toEqual([['a'], ['b']])
   })
+  it('a take that continues another never hides it, even when they overlap by a few milliseconds', () => {
+    const a = makeRegion({ id: 'a', start: 0, duration: 2, assetId: 'x' })
+    const b = makeRegion({ id: 'b', start: 1.97, duration: 2, assetId: 'y' })
+    const t = E.addRecording(makeTrack('t', 'audio', 'other', 0, { regions: [a] }), b)
+    expect(t.regions.map((r) => r.id)).toEqual(['a', 'b'])
+    expect(t.regions[0]!.duration).toBeCloseTo(1.97)
+    expect(t.takes).toEqual([])
+  })
   it('snaps, re-tempos MIDI and unlinks deleted buses', () => {
     const bus = makeTrack('b', 'bus')
     const m = makeTrack('m', 'instrument', 'keys', 0, {

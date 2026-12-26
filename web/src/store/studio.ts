@@ -257,6 +257,8 @@ export const useStudio = create<Studio>((set, get) => {
         const tid = pendingTrack
         pendingTrack = null
         if (!r || !p || !tid) return
+        // the last reported position trails the audio; continue exactly where this take ends
+        if (!p.loop.enabled) get().seek(r.at + r.asset.length / r.asset.sampleRate)
         await placeRecording(r.asset, r.at, tid, take)
         return
       }
