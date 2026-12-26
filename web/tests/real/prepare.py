@@ -52,6 +52,8 @@ with (
         doc = json.loads(notes.read(jams[base]))
         out = {"kind": "solo" if "_solo" in base else "comp", "notes": [], "chords": []}
         for a in doc["annotations"]:
+            if a["namespace"] not in ("note_midi", "tempo", "key_mode", "chord"):
+                continue
             data = [[o["time"], o["duration"], o["value"]] for o in a["data"]]
             if a["namespace"] == "note_midi":
                 out["notes"] += data
@@ -59,7 +61,7 @@ with (
                 out["tempo"] = data[0][2]
             elif a["namespace"] == "key_mode":
                 out["key"] = data[0][2]
-            elif a["namespace"] == "chord":
+            else:
                 out["chords"].append(data)
         out["notes"].sort()
         stem = os.path.join(target, "guitar", base[: -len(".jams")])
