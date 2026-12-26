@@ -26,7 +26,7 @@ Browsers allow microphones only on `localhost` or HTTPS.
 
 ```sh
 cd api
-uv sync                              # add --extra stems for Demucs (about 1 GB)
+uv sync                              # add --extra stems for Demucs (about 1 GB, not on Intel Macs)
 mkdir -p data
 export WANGER_SECURE_COOKIES=false   # only for http://localhost
 uv run alembic upgrade head

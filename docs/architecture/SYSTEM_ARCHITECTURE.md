@@ -35,7 +35,7 @@ A local-first web app and an optional modular monolith. The web app is complete 
 - **No TanStack Query.** Almost all data is local. The few server calls go through one 90-line client in `lib/api.ts`.
 - **No NumPy, SciPy or librosa on the server.** Analysis happens on the device, so recordings do not have to be uploaded.
 - **Preview equals export.** The worklet and the export worker run the same `MixEngine`.
-- **Demucs is an optional extra.** It is MIT-licensed and far better than the on-device separator, but needs about 1 GB of packages. The upstream project is no longer actively developed, so it sits behind a small adapter (`separate()` in `worker.py`, `StemEngine` in `songTools.ts`).
+- **Demucs is an optional extra.** It is MIT-licensed and far better than the on-device separator, but needs about 1 GB of packages. Releases are rare (4.1.0 in July 2026, the one before in 2023), so it sits behind a small adapter (`separate()` in `worker.py`, `StemEngine` in `songTools.ts`).
 - **One origin.** In production the server also serves the built app, which keeps cookies `SameSite` and avoids CORS.
 
 ## Code map

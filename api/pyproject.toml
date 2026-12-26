@@ -18,7 +18,13 @@ dependencies = [
 
 [project.optional-dependencies]
 # Optional neural stem separation. Installs PyTorch; model weights are downloaded on first use.
-stems = ["demucs>=4.0.1", "torch>=2.6", "torchaudio>=2.6", "soundfile>=0.12"]
+# PyTorch no longer ships builds for Intel Macs; use the Docker image there.
+stems = [
+  "demucs>=4.1.0; sys_platform != 'darwin' or platform_machine != 'x86_64'",
+  "torch>=2.6; sys_platform != 'darwin' or platform_machine != 'x86_64'",
+  "torchaudio>=2.6; sys_platform != 'darwin' or platform_machine != 'x86_64'",
+  "soundfile>=0.12",
+]
 
 [dependency-groups]
 dev = ["bandit>=1.8", "mypy>=1.14", "pip-audit>=2.7", "pytest>=8.3", "pytest-cov>=6", "ruff>=0.9"]
