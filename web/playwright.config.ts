@@ -6,7 +6,7 @@ export default defineConfig({
   timeout: 45_000,
   retries: 0,
   workers: process.env.CI ? 2 : 3,
-  reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
+  reporter: process.env.CI ? [['github'], ['line'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: 'http://127.0.0.1:4173',
     trace: 'retain-on-failure',

@@ -103,6 +103,47 @@ jobs:
           path: web/test-results
           retention-days: 7
 
+  browsers:
+    name: Other browsers (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Firefox, os: ubuntu-latest, engine: firefox, projects: --project firefox }
+          # WebKit on macOS uses the system's own audio and video code, which is as close to Safari as CI gets
+          - { name: WebKit, os: macos-latest, engine: webkit, projects: --project webkit --project iphone }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: ${{ runner.os == 'macOS' && 'brew install ffmpeg' || 'sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg' }}
+      - run: npm ci
+        working-directory: web
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+      # Firefox needs a sound output to exist; the runner has none
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y --no-install-recommends pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=virtual
+          pactl set-default-sink virtual
+      - run: npm run e2e:browsers -- --trace off ${{ matrix.projects }}
+        working-directory: web
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: browser-results-${{ matrix.engine }}
+          path: web/test-results
+          retention-days: 7
+
   docker:
     name: Docker image builds and starts
     runs-on: ubuntu-latest

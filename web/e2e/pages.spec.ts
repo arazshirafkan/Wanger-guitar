@@ -21,6 +21,8 @@ const ROUTES = [
   '/community',
   '/profile',
   '/settings',
+  '/privacy',
+  '/account/reset',
   '/nowhere',
 ]
 

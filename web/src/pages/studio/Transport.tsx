@@ -16,7 +16,7 @@ import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router'
 import { setTempo } from '@/engine/edits'
 import type { SnapMode } from '@/engine/edits'
-import { InputError } from '@/engine/host'
+import { InputError, OutputError } from '@/engine/host'
 import type { T } from '@/i18n'
 import { useT } from '@/i18n'
 import { logError } from '@/lib/errors'
@@ -33,7 +33,7 @@ export const togglePlay = (t: T): void => {
   else
     s.play().catch((e: unknown) => {
       logError(e)
-      toast(t('transport.failed'), 'error')
+      toast(t(e instanceof OutputError ? 'output.silent' : 'transport.failed'), 'error')
     })
 }
 export const toggleRecord = async (t: T): Promise<void> => {
@@ -44,7 +44,7 @@ export const toggleRecord = async (t: T): Promise<void> => {
     else if (e instanceof Error && e.message === 'no-track') toast(t('transport.noTrack'), 'error')
     else {
       logError(e)
-      toast(t('transport.failed'), 'error')
+      toast(t(e instanceof OutputError ? 'output.silent' : 'transport.failed'), 'error')
     }
   }
 }

@@ -78,13 +78,13 @@ test('community preset is published by one player and installed by another', asy
 })
 
 test('account deletion signs out and blocks the old login', async ({ browser }) => {
-  const { page } = await user(browser, 'eve@example.com')
+  const { page } = await user(browser, 'zoe@example.com')
   await page.getByRole('button', { name: 'Sync practice data' }).click()
   await expect(page.getByText(/in sync/)).toBeVisible()
   await page.getByRole('button', { name: 'Delete account' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Delete account' }).click()
   await page.getByRole('button', { name: 'Sign in' }).first().click()
-  await page.getByLabel('Email').fill('eve@example.com')
+  await page.getByLabel('Email').fill('zoe@example.com')
   await page.getByLabel('Password').fill('correct horse battery')
   await page.getByRole('button', { name: 'Sign in' }).last().click()
   await expect(page.getByText('Email or password is wrong.')).toBeVisible()

@@ -28,6 +28,7 @@ Audio is stored as files; the database keeps only metadata.
 | `project_assets` | Which revision uses which recording; this also decides who may read it |
 | `project_members` | Viewer or editor |
 | `practice_rows` | Sessions, evidence, goals and own presets as synced rows |
+| `email_tokens` | Hashes of one-time reset and confirmation links |
 | `shared_presets`, `preset_installs`, `preset_reports` | Community |
 | `jobs` | Queue for stems and conversion |
 | `ai_requests` | Count and length per request, never the text |

@@ -68,6 +68,22 @@ def current_user(user: Annotated[User | None, Depends(optional_user)]) -> User:
     return user
 
 
+def is_admin(conf: Settings, user: User | None) -> bool:
+    """The address must be confirmed: otherwise anyone could register a listed address first."""
+    return (
+        user is not None
+        and user.verified_at is not None
+        and user.email in {e.strip().lower() for e in conf.admin_emails}
+    )
+
+
+def admin_user(conf: Conf, user: Annotated[User, Depends(current_user)]) -> User:
+    if not is_admin(conf, user):
+        raise error(403, "forbidden")
+    return user
+
+
+Admin = Annotated[User, Depends(admin_user)]
 Me = Annotated[User, Depends(current_user)]
 MaybeMe = Annotated[User | None, Depends(optional_user)]
 

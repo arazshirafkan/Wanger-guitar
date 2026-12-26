@@ -21,6 +21,15 @@ export default defineConfig({
       WANGER_STORAGE_DIR: `${data}/files`,
       WANGER_WEB_DIR: '../web/dist',
       WANGER_SECURE_COOKIES: 'false',
+      // the suite signs up more people per minute than one address may
+      WANGER_LOGIN_ATTEMPTS_PER_MINUTE: '100',
+      WANGER_SMTP_HOST: '127.0.0.1',
+      WANGER_SMTP_PORT: '8125',
+      WANGER_SMTP_SECURITY: 'none',
+      WANGER_MAIL_FROM: 'app@example.com',
+      WANGER_PUBLIC_URL: 'http://localhost:8123',
+      WANGER_ADMIN_EMAILS: '["mod@example.com"]',
+      WANGER_OPERATOR_NAME: 'Test Operator',
     },
   },
 })

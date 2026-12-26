@@ -4,14 +4,14 @@ What is done is in [PHASE_STATUS](PHASE_STATUS.md). This page is what should com
 
 ## Before a public release
 
-1. **Real players and real sound.** Record guitars and voices through several devices, compare the reports with what experienced players hear, and run blind listening tests of correction and effects.
-2. **Safari, Firefox and phones.** Test on real devices, above all recording, latency and background behaviour on iOS.
-3. **Choose hosting.** The web app alone can use a free static host. A server is needed only for accounts and sync.
-4. **Password reset**, which needs an email provider, and a moderation view for community presets.
-5. **A review by a guitar teacher and a native Persian editor.**
+1. **A beta with players.** Electric guitar, beginners, phone microphones and noisy rooms are not in the recordings used so far. Include a real iPhone: recording, latency and what happens in the background.
+2. **Listening tests** of correction, effects and stems.
+3. **Publish.** The workflow for GitHub Pages is ready and waits for the owner. A server is needed only for accounts and sync, and needs a mail provider for password resets.
+4. **A review by a guitar teacher and a native Persian editor.**
 
 ## Later
 
+- Better key and chord detection for solo guitar: see the real recordings report.
 - Install as an app and start without a network (service worker).
 - Recording several inputs at once; track groups; loop recording that makes a take per pass.
 - Video lessons or camera feedback for technique, only with clear consent.

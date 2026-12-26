@@ -44,6 +44,9 @@ export const apiMessage = (e: unknown): MsgKey => {
     forbidden: 'api.forbidden',
     'too-large': 'import.tooLarge',
     invalid: 'api.invalid',
+    'bad-link': 'api.badLink',
+    'wrong-password': 'api.wrongPassword',
+    'no-mail': 'account.noMail',
   }
   return known[e.code] ?? 'api.unknown'
 }

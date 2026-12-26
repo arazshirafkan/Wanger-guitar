@@ -61,6 +61,9 @@ test('cover: analyse, split, line up on approval, check', async ({ page }) => {
 test('assistant answers without a server', async ({ page }) => {
   await ready(page)
   await page.goto('/')
+  const more = page.getByRole('button', { name: 'More' })
+  await expect(more.or(page.getByRole('button', { name: 'Assistant' })).first()).toBeVisible()
+  if (await more.isVisible()) await more.click()
   await page.getByRole('button', { name: 'Assistant' }).click()
   await page.getByRole('button', { name: 'Which chords fit A minor?' }).click()
   await expect(page.getByText('Built-in advice')).toBeVisible()

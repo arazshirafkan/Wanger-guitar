@@ -49,4 +49,5 @@ Three separate strategies, because one detector cannot serve all inputs:
 - Two neighbouring notes a semitone apart that are both far off can be read as one note.
 - Stereo recordings with different channels cost about twice as much as mono in amp and drive effects.
 - Output device choice depends on the browser. Input gain is never available to web pages.
-- Quality has been measured on synthetic signals. There has been no listening test.
+- Analysis and correction were measured on synthetic signals and on [real recordings](../testing/REAL_RECORDINGS.md). There has been no listening test.
+- Firefox refuses a microphone whose rate differs from the context's. The app then runs the context at the device's rate.

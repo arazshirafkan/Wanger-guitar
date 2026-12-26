@@ -46,6 +46,18 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(254), unique=True)
     password_hash: Mapped[str] = mapped_column(String(200))
     created_at: Mapped[datetime] = mapped_column(Utc, default=now)
+    verified_at: Mapped[datetime | None] = mapped_column(Utc)
+
+
+class EmailToken(Base):
+    """One-time links sent by email. Only the hash is stored, as with sessions."""
+
+    __tablename__ = "email_tokens"
+    token_hash: Mapped[bytes] = mapped_column(LargeBinary(32), primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    purpose: Mapped[str] = mapped_column(String(10))
+    expires_at: Mapped[datetime] = mapped_column(Utc)
+    __table_args__ = (CheckConstraint("purpose in ('reset', 'verify')", name="ck_token_purpose"),)
 
 
 class Profile(Base):

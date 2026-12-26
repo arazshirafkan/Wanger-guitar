@@ -14,6 +14,14 @@ export class InputError extends Error {
   }
 }
 
+/** The browser did not start playing, usually because there is no speaker or headphone. */
+export class OutputError extends Error {
+  constructor() {
+    super('Audio output did not start')
+  }
+}
+const RESUME_MS = 5000
+
 export interface InputInfo {
   label: string
   deviceId: string
@@ -27,6 +35,7 @@ export interface InputInfo {
 class AudioHost {
   ctx: AudioContext | null = null
   private node: AudioWorkletNode | null = null
+  private opening: AudioContext | null = null
   private starting: Promise<void> | null = null
   private stream: MediaStream | null = null
   private source: MediaStreamAudioSourceNode | null = null
@@ -37,6 +46,8 @@ class AudioHost {
   private project: Project | null = null
   private writer: RecordingWriter | null = null
   private recordedAt = 0
+  /** Set when the browser refuses an input whose rate differs from the context's; see `openInput`. */
+  private nativeRate = false
   private onRecorded: (() => void) | null = null
   private readonly meterSubs = new Set<(m: Meters) => void>()
   private readonly inputLost = new Set<() => void>()
@@ -56,21 +67,47 @@ class AudioHost {
 
   /** Must first be called from a user gesture, as browsers require. */
   async start(sampleRate = 48000, sinkId?: string): Promise<void> {
-    if (this.ctx && this.ctx.sampleRate !== sampleRate) await this.dispose()
+    if (this.ctx && !this.nativeRate && this.ctx.sampleRate !== sampleRate) await this.dispose()
     this.starting ??= this.boot(sampleRate).catch((e: unknown) => {
       this.starting = null
       throw e
     })
+    // Safari only lets sound start inside the tap itself, so this must not wait for the worklet to load
+    const running = this.resume()
+    running.catch(() => undefined) // reported below, unless loading fails first
     await this.starting
-    if (this.ctx!.state !== 'running') await this.ctx!.resume()
+    await running
     if (sinkId !== undefined) await this.setOutput(sinkId)
+  }
+
+  private async resume(): Promise<void> {
+    const ctx = this.opening ?? this.ctx
+    if (!ctx || ctx.state === 'running') return
+    let timer: ReturnType<typeof setTimeout> | undefined
+    try {
+      await Promise.race([
+        ctx.resume(),
+        // without a sound output the browser leaves this pending for ever
+        new Promise((_, no) => (timer = setTimeout(() => no(new OutputError()), RESUME_MS))),
+      ])
+    } finally {
+      clearTimeout(timer)
+    }
   }
 
   private async boot(sampleRate: number): Promise<void> {
     if (typeof AudioWorkletNode === 'undefined')
       throw new Error('AudioWorklet is not available in this browser')
-    const ctx = new AudioContext({ sampleRate, latencyHint: 'interactive' })
-    await ctx.audioWorklet.addModule(workletUrl)
+    const ctx = new AudioContext({
+      ...(this.nativeRate ? {} : { sampleRate }),
+      latencyHint: 'interactive',
+    })
+    this.opening = ctx
+    try {
+      await ctx.audioWorklet.addModule(workletUrl)
+    } finally {
+      this.opening = null
+    }
     const node = new AudioWorkletNode(ctx, 'wanger-studio', {
       numberOfInputs: 1,
       numberOfOutputs: 1,
@@ -212,8 +249,22 @@ class AudioHost {
       this.closeInput()
       for (const f of this.inputLost) f()
     })
+    try {
+      this.source = this.ctx!.createMediaStreamSource(s)
+    } catch (e) {
+      if (!(e instanceof DOMException && e.name === 'NotSupportedError') || this.nativeRate) {
+        for (const t of s.getTracks()) t.stop()
+        throw e
+      }
+      // Firefox does not resample inputs. Run at the device's own rate instead: everything on the timeline is
+      // kept in seconds, and project audio is resampled when it is loaded.
+      this.nativeRate = true
+      await this.dispose()
+      await this.start()
+      if (this.project) await this.loadAssets(this.project)
+      this.source = this.ctx!.createMediaStreamSource(s)
+    }
     this.stream = s
-    this.source = this.ctx!.createMediaStreamSource(s)
     this.source.connect(this.node!)
     this.post({ type: 'input', mode: o.mode })
     this.input = {
