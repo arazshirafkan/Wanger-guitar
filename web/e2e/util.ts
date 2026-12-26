@@ -52,6 +52,7 @@ function fakeMicrophone(): void {
     true,
   )
   const getUserMedia = () => Promise.resolve(out!.stream.clone())
-  if (navigator.mediaDevices) navigator.mediaDevices.getUserMedia = getUserMedia
+  // on the prototype: WebKit may recreate the mediaDevices object and forget a property set on it
+  if (navigator.mediaDevices) MediaDevices.prototype.getUserMedia = getUserMedia
   else Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia } })
 }

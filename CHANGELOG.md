@@ -16,3 +16,13 @@ Versions follow [Semantic Versioning](https://semver.org). Nothing has been rele
 - English and Persian interface, dark and light themes.
 - Optional server: accounts, sync with conflict detection, sharing, community presets, Demucs stems, format conversion.
 - Docker image, CI, code scanning and an audio measurement suite.
+- Password recovery and address confirmation by email through any SMTP provider, password change, preset moderation, and a privacy page that names the operator.
+- Workflow that publishes the web app to GitHub Pages when started by hand.
+- Browser tests in Firefox and WebKit, and measurements on real guitar and voice recordings.
+
+### Fixed
+
+- Continuing a paused recording could move the previous part into the takes list.
+- Reports called slurred notes missed, and notes under ringing strings wrong.
+- Recording failed in Firefox when the microphone ran at another sample rate.
+- Sound started too late for Safari's rules, and nothing was said when the device had no sound output.

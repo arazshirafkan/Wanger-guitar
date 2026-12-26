@@ -13,7 +13,7 @@ Everything above works without an account and without a server. Recordings stay 
 
 ## Status
 
-Version 0.1.0, not released or deployed. [PHASE_STATUS](docs/roadmap/PHASE_STATUS.md) lists what is implemented, tested and verified, and what is not. Two limits matter most: audio quality has been measured on synthetic signals only, and only Chromium has been tested.
+Version 0.1.0, not released or deployed. [PHASE_STATUS](docs/roadmap/PHASE_STATUS.md) lists what is implemented, tested and verified, and what is not. The analysis has been checked against [real guitar and voice recordings](docs/testing/REAL_RECORDINGS.md), and the browser tests run in Chromium, Firefox and WebKit. Nobody has yet tried it on a real phone or judged the sound in a listening test.
 
 ## Run it
 
