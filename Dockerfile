@@ -1,6 +1,6 @@
 # The complete app from one origin: the built web client plus the API.
 # Build with --build-arg STEMS=1 to add neural stem separation (PyTorch, about 1 GB larger).
-FROM node:22-slim AS web
+FROM node:26-slim AS web
 WORKDIR /web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
